@@ -1,6 +1,6 @@
 // Service worker comun pentru variantele web (iPhone) ale aplicațiilor eSense.
 // Numele memoriei și lista fișierelor de bază sunt completate de scriptul de construire.
-const CACHE = 'equizsense-a443780364';
+const CACHE = 'equizsense-0d533f1ef8';
 const CORE = ["./", "culegere.json", "icon-rez.png", "icon.png", "index.html", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "lib/katex/katex.min.css", "lib/katex/katex.min.js", "lib/katex/contrib/auto-render.min.js", "lib/katex/contrib/mhchem.min.js", "lib/katex/fonts/KaTeX_AMS-Regular.woff2", "lib/katex/fonts/KaTeX_Caligraphic-Bold.woff2", "lib/katex/fonts/KaTeX_Caligraphic-Regular.woff2", "lib/katex/fonts/KaTeX_Fraktur-Bold.woff2", "lib/katex/fonts/KaTeX_Fraktur-Regular.woff2", "lib/katex/fonts/KaTeX_Main-Bold.woff2", "lib/katex/fonts/KaTeX_Main-BoldItalic.woff2", "lib/katex/fonts/KaTeX_Main-Italic.woff2", "lib/katex/fonts/KaTeX_Main-Regular.woff2", "lib/katex/fonts/KaTeX_Math-BoldItalic.woff2", "lib/katex/fonts/KaTeX_Math-Italic.woff2", "lib/katex/fonts/KaTeX_SansSerif-Bold.woff2", "lib/katex/fonts/KaTeX_SansSerif-Italic.woff2", "lib/katex/fonts/KaTeX_SansSerif-Regular.woff2", "lib/katex/fonts/KaTeX_Script-Regular.woff2", "lib/katex/fonts/KaTeX_Size1-Regular.woff2", "lib/katex/fonts/KaTeX_Size2-Regular.woff2", "lib/katex/fonts/KaTeX_Size3-Regular.woff2", "lib/katex/fonts/KaTeX_Size4-Regular.woff2", "lib/katex/fonts/KaTeX_Typewriter-Regular.woff2"];
 
 self.addEventListener('install', e => {
