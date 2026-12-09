@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="eQuizSense">
+<meta name="theme-color" content="#fff6cc">
+<title>eQuizSense — Teste de admitere</title>
+<link rel="stylesheet" href="lib/katex/katex.min.css">
+<script defer src="lib/katex/katex.min.js"></script>
+<script defer src="lib/katex/contrib/mhchem.min.js"></script>
+<script defer src="lib/katex/contrib/auto-render.min.js"></script>
+<script>window.CULEGERE_VERSION = "20261120083235";</script>
+<style>
+  :root{
+    --bg:#f4f6f8; --panel:#ffffff; --text:#1c2530; --muted:#6b7684;
+    --accent:#1a5fb4; --accent-light:#e8f0fc; --border:#e1e5ea;
+    --hover:#f0f4f9; --badge:#eef1f5; --shadow:0 1px 3px rgba(20,30,50,0.08);
+    --ok:#1c6b46; --ok-bg:#e7f3ec; --warn:#a1670f; --warn-bg:#fdf1de;
+    --err:#a13d2a; --err-bg:#fdecea;
+    --mate:#0d5aa7; --mate-bg:#dbeaf8; --fiz:#6a1b9a; --fiz-bg:#ede3f7; --chim:#1b6b2a; --chim-bg:#cfe9cf; --bio:#00796b; --bio-bg:#d4f1ee;
+    --rez:#ad1467; --rez-bg:#fbe0ec;
+    --jur:#8a6d3a; --jur-bg:#f1e9d8;
+    --star:#b07800; --star-bg:#fdf1de; --test:#c62828; --test-bg:#fde2e4;
+    --sec-a-bg:#1e3a5f;
+  }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+    --bg:#0f141b; --panel:#18202b; --text:#e7ecf2; --muted:#c3ccd8;
+    --accent:#5b9bf0; --accent-light:#1c2b42; --border:#2c3846;
+    --hover:#212b38; --badge:#212b38; --shadow:none;
+    --ok:#5cc98a; --ok-bg:#173323; --warn:#f0b35a; --warn-bg:#3a2f12;
+    --err:#f08a76; --err-bg:#3a1c1c;
+    --mate:#7ab8ff; --mate-bg:#15304a; --fiz:#cf9cf0; --fiz-bg:#2e1d3d; --chim:#7fd38a; --chim-bg:#16301a; --bio:#6fd6c9; --bio-bg:#133330;
+    --rez:#ff8fc4; --rez-bg:#3a1830;
+    --jur:#e0b94e; --jur-bg:#3a2f12;
+    --star:#ffcc55; --star-bg:#3a2f12; --test:#ff8a8a; --test-bg:#3a1c1f;
+    --sec-a-bg:#0d1b2e;
+  } }
+  :root[data-theme="dark"]{
+    --bg:#0f141b; --panel:#18202b; --text:#e7ecf2; --muted:#c3ccd8;
+    --accent:#5b9bf0; --accent-light:#1c2b42; --border:#2c3846;
+    --hover:#212b38; --badge:#212b38; --shadow:none;
+    --ok:#5cc98a; --ok-bg:#173323; --warn:#f0b35a; --warn-bg:#3a2f12;
+    --err:#f08a76; --err-bg:#3a1c1c;
+    --mate:#7ab8ff; --mate-bg:#15304a; --fiz:#cf9cf0; --fiz-bg:#2e1d3d; --chim:#7fd38a; --chim-bg:#16301a; --bio:#6fd6c9; --bio-bg:#133330;
+    --rez:#ff8fc4; --rez-bg:#3a1830;
+    --jur:#e0b94e; --jur-bg:#3a2f12;
+    --star:#ffcc55; --star-bg:#3a2f12; --test:#ff8a8a; --test-bg:#3a1c1f;
+    --sec-a-bg:#0d1b2e;
+  }
+  :root{color-scheme:light} :root[data-theme="dark"]{color-scheme:dark}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){color-scheme:dark} }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--text);}
+  button{font-family:inherit; font-size:0.88rem; border:none; border-radius:8px; padding:9px 14px; cursor:pointer; font-weight:600; background:var(--badge); color:var(--text);}
+  button:active{filter:brightness(0.9);}
+  a{color:var(--accent);}
+
+  /* antet: ca în eActivitati (pictogramă + titlu, subtitlu + ☾ + ⓘ) */
+  header{position:sticky; top:0; z-index:10; color:#3d3008; padding:14px 16px 12px; padding-top:max(14px, env(safe-area-inset-top)); border-radius:0 0 20px 20px; background:linear-gradient(135deg,#fff6cc,#fbe9a6); box-shadow:0 1px 4px rgba(120,90,0,.12);}
+  .title-row{display:flex; align-items:center; gap:10px; margin:0 0 6px;}
+  .title-row h1{margin:0; font-size:1.15rem; font-weight:700; line-height:1.2; letter-spacing:.01em;}
+  .app-ic{flex:none; width:32px; height:32px; border-radius:9px; display:block; box-shadow:0 1px 4px rgba(0,0,0,.2);}
+  .subtitle-row{display:flex; align-items:center; gap:12px;}
+  .subtitle-row p{flex:1 1 auto; min-width:0; margin:0; font-size:0.8rem; opacity:.9; line-height:1.3;}
+  .hdr-actions{display:flex; align-items:center; gap:8px; flex-shrink:0;}
+  /* antet (2026-11-05): rândul 2 materiile și în dreapta ☾ / ⓘ, rândul 3 „Probleme pentru admitere” */
+  .subtitle-row{justify-content:space-between;}
+  .subj-line{flex:1 1 auto; min-width:0; font-size:0.95rem; font-weight:700; line-height:1.25;}
+  .hdr-sub{margin:6px 0 0; font-size:0.8rem; opacity:.9;}
+  .theme-btn{display:grid; place-items:center; flex-shrink:0; background:rgba(120,90,0,0.12); color:#5a4300; border:none; border-radius:8px; padding:4px 7px;}
+  .theme-btn svg{width:18px; height:18px;}
+  #aboutBtn{background:#f9a02e !important; color:#fff !important;}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) header{background:#18202b; color:#fff; box-shadow:0 1px 6px rgba(0,0,0,.35);} :root:not([data-theme="light"]) .theme-btn{background:rgba(255,255,255,.14); color:#fff;} }
+  :root[data-theme="dark"] header{background:#18202b; color:#fff; box-shadow:0 1px 6px rgba(0,0,0,.35);} :root[data-theme="dark"] .theme-btn{background:rgba(255,255,255,.14); color:#fff;}
+
+  main{max-width:880px; margin:0 auto; padding:16px 16px 8px;}
+  footer{text-align:center; padding:16px 16px calc(96px + var(--ad-h,0px) + env(safe-area-inset-bottom)); color:var(--muted); font-size:0.75rem;}
+
+  /* titluri, înapoi, liste (ca .item din eActivitati) */
+  .hello{font-size:1.4rem; font-weight:700; line-height:1.2; margin:4px 2px 4px; letter-spacing:-.01em;}
+  .hello-sub{color:var(--muted); font-size:0.88rem; margin:0 2px 16px;}
+  .view-back{display:inline-flex; align-items:center; gap:4px; background:var(--vb,#fdebd6); border:0; border-radius:999px; box-shadow:0 1px 4px rgba(0,0,0,.1); color:var(--vc,#c25e00); font-weight:700; font-size:0.9rem; padding:7px 16px 7px 10px; margin:0 0 12px; text-decoration:none;}
+  .view-back svg{width:18px; height:18px;}
+  .level-title{font-size:1.05rem; font-weight:700; margin:2px 4px 12px;}
+  .subhead{position:sticky; top:var(--hdrh,0px); z-index:9; background:var(--bg); padding-bottom:4px;}
+  .list{display:flex; flex-direction:column; gap:8px;}
+  .item{background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:13px 14px; display:flex; align-items:center; gap:12px; cursor:pointer; box-shadow:var(--shadow);}
+  .item:active{background:var(--hover);}
+  .code{flex-shrink:0; font-weight:700; font-size:0.82rem; color:#fff; background:var(--sc,var(--accent)); border-radius:7px; padding:5px 8px; min-width:44px; text-align:center; font-variant-numeric:tabular-nums;}
+  .name{flex:1; font-size:0.95rem; line-height:1.35;}
+  .name small{display:block; color:var(--muted); font-size:0.8rem; margin-top:2px;}
+  .rec .code{font-weight:400;}
+  .chev{flex-shrink:0; color:#b8c0cb; font-size:1.2rem;}
+  .item.tint{background:var(--sb); border-color:transparent;}
+  .item.tint .name small{color:var(--sc); opacity:.85;}
+  .item.adm{background:var(--sb,var(--accent-light)); border-color:transparent;}
+  .item.adm .name{color:var(--sc); font-weight:600;}
+  /* tema întunecată: text închis pe insignele deschise */
+
+  /* probleme */
+  .filters{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px;}
+  .chip{border-radius:999px; padding:6px 14px; font-size:0.85rem; background:var(--panel); border:1px solid var(--border); color:var(--text);}
+  .chip.on{background:var(--accent-light); border-color:var(--accent); color:var(--accent);}
+  .prob{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:14px 16px; margin-bottom:12px; box-shadow:var(--shadow);}
+  .ph{display:flex; align-items:center; gap:8px; margin-bottom:8px;}
+  .pid{font-weight:800; font-size:0.85rem; color:#fff; background:var(--sc,var(--accent)); border-radius:7px; padding:3px 9px; font-variant-numeric:tabular-nums;}
+  .lvl{font-size:0.72rem; padding:2px 8px; border-radius:999px; background:var(--badge); color:var(--muted); font-weight:600;}
+  .ph .sp{flex:1;}
+  .star{background:none; font-size:22px; padding:0 4px; color:#b8c0cb; line-height:1;}
+  .star.on{color:#e0a100;}
+  /* Favorite: golire listă, problema scoasă dispare (2026-11-05); trimite/copiază lista (2026-11-17) */
+  .fav-actions{display:flex; justify-content:flex-end; gap:8px; margin:-4px 0 12px; flex-wrap:wrap;}
+  .fav-actions button{border-radius:999px; padding:8px 16px; background:var(--panel); border:1px solid var(--border); color:var(--text);}
+  .fav-actions #favShare{background:var(--accent); border-color:var(--accent); color:#fff;}
+  .fav-actions #favClear{color:var(--err);}
+  .fav-msg{font-size:0.8rem; color:var(--ok); opacity:0; transition:opacity .2s; align-self:center;}
+  .fav-msg.show{opacity:1;}
+  .prob.fav-out{opacity:0; transform:translateX(-30px); transition:opacity .22s, transform .22s;}
+  .txt{overflow-x:auto; line-height:1.5;}
+  .txt p{margin:0 0 6px;}
+  .fig{font-size:0.82rem; color:var(--warn); margin:4px 0;}
+  .opts{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:6px; margin:10px 0;}
+  .opt{text-align:left; display:flex; gap:8px; align-items:baseline; overflow-x:auto; background:var(--panel); border:1px solid var(--border); font-weight:500; font-size:0.92rem; border-radius:10px; padding:9px 12px; color:var(--text);}
+  .opt .l{font-weight:800; color:var(--muted);}
+  .opt.ok{background:var(--ok-bg); border-color:var(--ok);}
+  .opt.bad{background:var(--err-bg); border-color:var(--err);}
+  .opt.sel{background:var(--accent-light); border-color:var(--accent);}
+  .acts{display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
+  .acts button{border-radius:999px; padding:8px 16px;}
+  .btn-p{background:var(--accent); color:#fff;}
+  .reveal{margin-top:10px; padding:10px 12px; background:var(--badge); border-radius:10px; overflow-x:auto; line-height:1.5;}
+  .reveal h4{margin:0 0 6px; font-size:0.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:.04em;}
+  .reveal p{margin:0 0 6px;}
+  .verdict{font-weight:700; margin:2px 0 8px; font-size:0.92rem;}
+  .verdict.ok{color:var(--ok);} .verdict.bad{color:var(--err);}
+  .pager{display:flex; justify-content:center; gap:8px; margin:16px 0; align-items:center;}
+  .pager a{display:inline-block; background:var(--panel); border:1px solid var(--border); border-radius:999px; padding:6px 14px; text-decoration:none; color:var(--text); font-weight:700;}
+  .muted{color:var(--muted);}
+  .katex-display{overflow-x:auto; overflow-y:hidden; padding:2px 0;}
+  @media (max-width:520px){ .opts{grid-template-columns:1fr;} }
+
+  /* Test */
+  .panel{background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; box-shadow:var(--shadow); margin-bottom:14px;}
+  .panel h3{margin:0 0 10px; font-size:0.78rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted);}
+  .seg{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px;}
+  #tS{grid-template-columns:repeat(3,1fr);}
+  .seg button{border-radius:12px; padding:12px 6px; background:var(--badge); border:2px solid transparent; color:var(--text); font-size:0.85rem;}
+  .seg button.on{border-color:var(--sc,var(--accent)); background:var(--sb,var(--accent-light)); color:var(--sc,var(--accent));}
+  select{width:100%; font:inherit; font-size:0.95rem; padding:11px 12px; border-radius:10px; border:1px solid var(--border); background:var(--panel); color:var(--text); margin-bottom:14px;}
+  .start{width:100%; border-radius:999px; padding:13px; font-size:1rem; background:var(--test); color:#fff;}
+  .tbar{display:flex; align-items:center; gap:10px; margin:0 0 12px; font-size:0.88rem; font-weight:600;}
+  .tprog{flex:1; height:8px; background:var(--badge); border-radius:999px; overflow:hidden;}
+  .tprog i{display:block; height:100%; background:var(--test);}
+  .score{font-size:2.6rem; font-weight:800; text-align:center; margin:6px 0 0;}
+  .score-sub{text-align:center; color:var(--muted); margin:0 0 14px;}
+  .hist{display:flex; flex-direction:column; gap:6px; font-size:0.88rem;}
+  .hist div{display:flex; justify-content:space-between; gap:10px; padding:8px 10px; background:var(--badge); border-radius:10px;}
+  .next{display:flex; justify-content:flex-end; margin-top:4px;}
+  .next button{border-radius:999px; padding:11px 22px;}
+
+  /* bara de jos (ca în eActivitati): Matematică · Fizică · Test · Chimie · Marcate */
+  #bnav{position:fixed; left:0; right:0; bottom:var(--ad-h,0px); z-index:50; display:flex; justify-content:space-around; align-items:flex-end; background:var(--panel); border-top:1px solid var(--border); padding:6px 4px calc(8px + env(safe-area-inset-bottom)); box-shadow:0 -2px 12px rgba(0,0,0,.06);}
+  #bnav button{flex:1 1 0; min-width:0; background:none; border:0; border-radius:0; padding:2px 0; display:flex; flex-direction:column; align-items:center; gap:3px; font-size:0.68rem; font-weight:700; color:var(--muted);}
+  #bnav button svg{width:22px; height:22px;}
+  #bnav .pill{display:grid; place-items:center; width:52px; height:30px; border-radius:999px; color:var(--bc);}
+  #bnav button.on{color:var(--bc);}
+  #bnav button.on .pill{background:var(--bp);}
+  #bnav .fab .pill{width:54px; height:54px; border-radius:50%; background:var(--test); color:#fff; margin-top:-26px; border:4px solid var(--bg); box-shadow:0 4px 12px rgba(198,40,40,.35);}
+  #bnav .fab.on{color:var(--test);}
+  #bnav .fab.on .pill{background:var(--test); color:#fff;}  /* butonul Testare rămîne roșu cu iconița albă și cînd e activ */
+  #bnav [data-go="home"]{--bc:#ef7d14; --bp:transparent;}   /* portocaliul aplicației (pictograma) */
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #bnav [data-go="home"]{--bc:#ffa94d; --bp:transparent;} }
+  :root[data-theme="dark"] #bnav [data-go="home"]{--bc:#ffa94d; --bp:transparent;} #bnav [data-go="stele"]{--bc:var(--star); --bp:var(--star-bg);}
+  /* Acasă: căutare după număr, plăci mari 2×2, căutate recent */
+  .home-search{position:relative; margin:0 0 14px;}
+  .home-search svg{position:absolute; left:16px; top:50%; transform:translateY(-50%); width:20px; height:20px; color:var(--accent);}
+  #q{width:100%; padding:10px 16px 10px 48px; border-radius:14px; border:2px solid var(--accent); font:inherit; font-size:1rem; outline:none; background:var(--panel); color:var(--text);}
+  .qa{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 20px;}
+  .qa-sec{margin:0 0 12px;}
+  .qa-sec .qa{margin:0;}
+  .qa .wide{grid-column:1 / -1; min-height:84px;}
+  .qa button{text-align:left; border-radius:16px; padding:14px; display:flex; flex-direction:column; gap:4px; min-height:0; background:var(--sb); color:var(--sc); border:0;}
+  .qa .qa-head{display:flex; align-items:center; gap:10px;}
+  .qa svg{width:28px; height:28px; flex:none;}
+  .qa img.ic{width:28px; height:28px; object-fit:contain; flex:none;}
+  .qa button{font-weight:400;} .qa b{font-size:1.05rem; font-weight:400;} .qa small{font-size:0.78rem; font-weight:400; opacity:.85;}
+  .h-title{font-size:0.82rem; font-weight:700; color:var(--muted); margin:0 2px 8px; text-transform:uppercase; letter-spacing:.04em; display:flex; justify-content:space-between;}
+  .h-title button{background:none; color:var(--accent); font-size:0.78rem; padding:0 4px; text-transform:none; letter-spacing:0;}
+
+  /* ⓘ */
+  dialog{border:0; border-radius:14px; padding:0; width:min(620px,94vw); max-height:88vh; background:var(--panel); color:var(--text); box-shadow:0 12px 40px rgba(0,0,0,.3);}
+  dialog::backdrop{background:rgba(0,0,0,.45);}
+  .about-body{padding:18px 20px; overflow:auto; max-height:calc(88vh - 64px); line-height:1.45; font-size:0.92rem;}
+  .about-body h2{margin:0 0 6px; color:var(--accent); font-size:1.2rem;}
+  .about-body h3{font-size:0.75rem; text-transform:uppercase; letter-spacing:.03em; color:var(--muted); margin:16px 0 6px;}
+  .about-body p{margin:0 0 8px;} .about-body ul{margin:0 0 8px; padding-left:20px;}
+  .pill-link{display:inline-block; font-size:0.85rem; font-weight:600; border:1px solid var(--border); background:var(--hover); color:var(--text); border-radius:999px; padding:7px 14px; text-decoration:none;}
+  .about-close{display:block; width:calc(100% - 40px); margin:0 20px 16px; border-radius:999px; padding:10px; background:var(--accent); color:#fff;}
+  .upd-actions{display:flex; gap:10px; padding:4px 20px 18px;} .upd-actions button{flex:1; border-radius:999px; padding:10px;}
+  /* tema întunecată: antetul, ecranul și bara de jos au aceeași culoare (fără albastru) */
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) #bnav{background:#18202b;} }
+  :root[data-theme="dark"] #bnav{background:#18202b;}
+  /* tema întunecată: scrisul de pe butoane e alb (fundalurile colorate devin închise) */
+  @media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .code, :root:not([data-theme="light"]) .pid{background:var(--sb,var(--accent-light)) !important; color:#fff !important; box-shadow:inset 0 0 0 1.5px var(--sc,var(--accent));}
+  :root:not([data-theme="light"]) .btn-p, :root:not([data-theme="light"]) .about-close{background:#1a5fb4 !important; color:#fff !important;}
+  :root:not([data-theme="light"]) .start, :root:not([data-theme="light"]) #bnav .fab .pill{background:#c62828 !important; color:#fff !important;}
+  :root:not([data-theme="light"]) .qa button, :root:not([data-theme="light"]) .qa button b, :root:not([data-theme="light"]) .qa button small, :root:not([data-theme="light"]) .item.adm .name, :root:not([data-theme="light"]) .seg button, :root:not([data-theme="light"]) .seg button.on, :root:not([data-theme="light"]) .chip, :root:not([data-theme="light"]) .chip.on, :root:not([data-theme="light"]) .opt, :root:not([data-theme="light"]) .opt .l, :root:not([data-theme="light"]) .acts button, :root:not([data-theme="light"]) #bnav button, :root:not([data-theme="light"]) #bnav button.on, :root:not([data-theme="light"]) .view-back, :root:not([data-theme="light"]) .pager a, :root:not([data-theme="light"]) .h-title button{color:#fff !important;}
+  :root:not([data-theme="light"]) .view-back{background:var(--vb,#3b2614);}
+  }
+  :root[data-theme="dark"] .code, :root[data-theme="dark"] .pid{background:var(--sb,var(--accent-light)) !important; color:#fff !important; box-shadow:inset 0 0 0 1.5px var(--sc,var(--accent));}
+  :root[data-theme="dark"] .btn-p, :root[data-theme="dark"] .about-close{background:#1a5fb4 !important; color:#fff !important;}
+  :root[data-theme="dark"] .start, :root[data-theme="dark"] #bnav .fab .pill{background:#c62828 !important; color:#fff !important;}
+  :root[data-theme="dark"] .qa button, :root[data-theme="dark"] .qa button b, :root[data-theme="dark"] .qa button small, :root[data-theme="dark"] .item.adm .name, :root[data-theme="dark"] .seg button, :root[data-theme="dark"] .seg button.on, :root[data-theme="dark"] .chip, :root[data-theme="dark"] .chip.on, :root[data-theme="dark"] .opt, :root[data-theme="dark"] .opt .l, :root[data-theme="dark"] .acts button, :root[data-theme="dark"] #bnav button, :root[data-theme="dark"] #bnav button.on, :root[data-theme="dark"] .view-back, :root[data-theme="dark"] .pager a, :root[data-theme="dark"] .h-title button{color:#fff !important;}
+  :root[data-theme="dark"] .view-back{background:var(--vb,#3b2614);}
+</style>
+<script>try { var th = localStorage.getItem('equiz.theme'); if (th === 'dark' || th === 'light') document.documentElement.dataset.theme = th; } catch (e) {}</script>
+</head>
+<body>
+
+<header id="appHeader" role="button" tabindex="0" style="cursor:pointer">
+  <br><br>
+  <div class="title-row"><img class="app-ic" alt="" src="icon.png"><h1>Verificarea cunoștințelor acumulate</h1></div>
+  <div class="subtitle-row">
+    <span class="subj-line">Matematică, fizică, chimie, biologie</span>
+    <div class="hdr-actions">
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Temă luminoasă / întunecată"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+      <button class="theme-btn" id="aboutBtn" type="button" aria-label="Despre aplicație"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.1"/></svg></button>
+    </div>
+  </div>
+  <p class="hdr-sub">Probleme admitere Facultate. Rezidențiat. Magistratura</p>
+</header>
+
+<main id="view"><p class="muted" style="text-align:center;padding:40px 0">Se încarcă…</p></main>
+
+<footer><div id="appFooter">eQuizSense @ 2026.v1.0.9</div></footer>
+
+<nav id="bnav">
+  <button type="button" data-go="home"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></span><span>Acasă</span></button>
+  <button type="button" data-go="test" class="fab"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6M10 4v2M14 4v2"/><rect x="5" y="6" width="14" height="15" rx="2.5"/><path d="M8.5 13.5l2.5 2.5 4.5-5"/></svg></span><span>Testare</span></button>
+  <button type="button" data-go="stele"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></span><span>Favorite</span></button>
+</nav>
+
+<dialog id="aboutDlg">
+  <div class="about-body">
+    <h2>eQuizSense</h2>
+    <p>Teste de admitere la facultate la <b>matematică</b>, <b>fizică</b>, <b>chimie</b> și <b>biologie</b>, organizate pe materii, capitole și subcapitole. Fiecare problemă are răspunsul și rezolvarea.</p>
+    <h3>Conținut</h3>
+    <ul id="aboutStats"></ul>
+    <h3>Scop educativ și drepturi de autor</h3>
+    <ul>
+      <li>eQuizSense este un instrument gratuit de studiu, creat pentru a-i ajuta pe elevi să se pregătească pentru <b>examenul de admitere la facultate</b>, la matematică, fizică și chimie.</li>
+      <li>Problemele au fost culese din culegeri de probleme pentru admitere și din subiectele de admitere la facultăți (inclusiv simulări) și au fost selectate pentru testarea cunoștințelor și pregătirea examenului de admitere la facultate. În aplicație sunt doar organizate pe materii, capitole și subcapitole, iar rezolvările lipsă au fost completate.</li>
+      <li>Dezvoltatorul aplicației <b>nu este autorul și nici proprietarul</b> acestor probleme. Toate drepturile asupra enunțurilor, rezolvărilor originale și baremelor aparțin autorilor, editurilor și instituțiilor care le-au publicat.</li>
+      <li>Conținutul este folosit <b>exclusiv în scop educativ și necomercial</b>: aplicația este gratuită, fără reclame și fără achiziții, iar dezvoltatorul nu obține niciun venit din ea.</li>
+      <li>Aplicația nu înlocuiește manualele, culegerile originale sau programa oficială. Pentru o pregătire completă, consultați materialele oficiale ale Ministerului Educației și ale universităților la care candidați.</li>
+      <li>Rezolvările completate și corecturile de barem au fost verificate cu atenție, dar pot conține erori. Ele au caracter orientativ și nu reprezintă baremuri oficiale.</li>
+      <li>Dacă sunteți autorul sau deținătorul drepturilor asupra unui conținut și doriți menționarea sursei, corectarea sau eliminarea lui, scrieți la <a href="mailto:silviuinf@yahoo.com">silviuinf@yahoo.com</a>; solicitarea va fi rezolvată cât mai repede.</li>
+    </ul>
+    <h3>Cum se folosește</h3>
+    <ul>
+      <li>Pe Acasă alege materia, apoi capitolul și subcapitolul, sau caută o problemă după număr (de ex. M1.1.23).</li>
+      <li>Apasă pe o variantă ca să vezi dacă e corectă; „Rezolvare” arată pașii.</li>
+      <li><b>Test</b>: probleme alese la întâmplare, din toate materiile sau dintr-un capitol, cu scor și revizuire.</li>
+      <li>★ adaugă o problemă la Favorite.</li>
+      <li><b>Funcționează fără internet (offline)</b>: toate problemele și rezolvările sunt în aplicație. Internetul e folosit doar pentru actualizări de conținut, descărcate automat când ești conectat.</li>
+    </ul>
+    <h3>Date personale</h3>
+    <p>Aplicația este gratuită. Favoritele și rezultatele testelor rămân doar pe telefon.</p>
+    <h3>Alte aplicații</h3>
+    <ul id="otherApps"></ul>
+    <p><a class="pill-link" href="https://silviuinf.github.io/equizsense.github.io/privacy.html" target="_blank" rel="noopener">Politica de confidențialitate</a></p>
+    <p class="muted" id="aboutVer"></p>
+  </div>
+  <button class="about-close" type="button" onclick="this.closest('dialog').close()">Închide</button>
+</dialog>
+
+<dialog id="updDlg">
+  <div class="about-body"><h2>Versiune nouă disponibilă</h2><p id="updText"></p></div>
+  <div class="upd-actions"><button type="button" id="updSkip">Omite</button><button type="button" class="btn-p" id="updGo">Actualizează</button></div>
+</dialog>
+
+<dialog id="contentUpdDlg">
+  <div class="about-body"><h2>Conținut nou disponibil</h2><p id="contentUpdText">Au fost adăugate probleme noi. Vrei să le încarci acum?</p></div>
+  <div class="upd-actions"><button type="button" id="contentUpdSkip">Mai târziu</button><button type="button" class="btn-p" id="contentUpdGo">Actualizează</button></div>
+</dialog>
+
+<script>
+(async function () {
+// ---------- conținut nou (probleme noi) de pe GitHub, fără versiune nouă a aplicației ----------
+// culegere.json e prea mare pentru localStorage, de-aia IndexedDB. La pornire se aplică (dacă e mai nouă)
+// orice variantă deja descărcată anterior; apoi, în fundal, se verifică și se descarcă una și mai nouă.
+const CONTENT_BASE = 'https://silviuinf.github.io/equizsense.github.io/';
+const idb = (() => {
+  let db;
+  const open = () => db || (db = new Promise((res, rej) => {
+    const r = indexedDB.open('equizsense', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('data');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  }));
+  return {
+    get: k => open().then(d => new Promise(res => {
+      const q = d.transaction('data').objectStore('data').get(k);
+      q.onsuccess = () => res(q.result || null); q.onerror = () => res(null);
+    })).catch(() => null),
+    set: (k, v) => open().then(d => new Promise(res => {
+      const t = d.transaction('data', 'readwrite'); t.objectStore('data').put(v, k);
+      t.oncomplete = () => res(true); t.onerror = () => res(false);
+    })).catch(() => false),
+  };
+})();
+// web: data.js e deja încărcat (window.CULEGERE). Android: doar versiunea (CULEGERE_VERSION), iar problemele se citesc
+// din culegere.json numai dacă pe telefon nu e deja o variantă mai nouă descărcată, ca să nu fie citite de două ori.
+try {
+  const cached = await idb.get('culegere');
+  const bundled = window.CULEGERE ? window.CULEGERE.version : (window.CULEGERE_VERSION || '');
+  if (cached && cached.version > bundled) window.CULEGERE = cached;
+} catch (e) {}
+if (!window.CULEGERE) window.CULEGERE = await fetch('culegere.json').then(r => r.json());
+
+function showContentUpdate(ver) {
+  const dlg = document.getElementById('contentUpdDlg');
+  if (!dlg) return;
+  if (dlg.open || document.querySelector('dialog[open]')) { setTimeout(() => showContentUpdate(ver), 2000); return; }
+  document.getElementById('contentUpdSkip').onclick = () => { try { localStorage.setItem('culegeri.contentSkip', ver); } catch (e) {} dlg.close(); };
+  document.getElementById('contentUpdGo').onclick = () => { dlg.close(); location.reload(); };
+  dlg.showModal();
+}
+async function syncContent() {
+  if (!navigator.onLine) return;
+  try {
+    const vj = await fetch(CONTENT_BASE + 'culegere-version.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null);
+    const remote = vj && vj.version;
+    const active = window.CULEGERE && window.CULEGERE.version || '';
+    if (!remote || remote <= active) return;
+    const cached = await idb.get('culegere');
+    if (cached && cached.version === remote) {
+      try { if (localStorage.getItem('culegeri.contentSkip') === remote) return; } catch (e) {}
+      showContentUpdate(remote); return;
+    }
+    const data = await fetch(CONTENT_BASE + 'culegere.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null);
+    if (!data || !Array.isArray(data.problems) || !data.problems.length || data.version !== remote) return;
+    await idb.set('culegere', data);
+    try { if (localStorage.getItem('culegeri.contentSkip') === remote) return; } catch (e) {}
+    showContentUpdate(remote);
+  } catch (e) {}
+}
+if (document.readyState === 'complete') setTimeout(syncContent, 3000);   // 'load' a trecut deja, în timpul citirii de mai sus
+else window.addEventListener('load', () => setTimeout(syncContent, 3000));
+
+const D = window.CULEGERE;
+const P = D.problems, byU = new Map(P.map(p => [p.uid, p]));
+const SEC = new Map(D.sections.map(s => [s.id, s]));
+const SUBJ = {mate: {name: 'Matematică', c: 'var(--mate)', b: 'var(--mate-bg)'},
+              fizica: {name: 'Fizică', c: 'var(--fiz)', b: 'var(--fiz-bg)'},
+              chimie: {name: 'Chimie', c: 'var(--chim)', b: 'var(--chim-bg)'},
+              biologie: {name: 'Biologie', c: 'var(--bio)', b: 'var(--bio-bg)'},
+              rezidentiat: {name: 'Rezidențiat', c: 'var(--rez)', b: 'var(--rez-bg)'},
+              magistratura: {name: 'Magistratură', c: 'var(--jur)', b: 'var(--jur-bg)'}};
+const chapOf = id => D.chapters.find(c => c.id === id) || {};
+const subjOfCh = ch => chapOf(ch).subj || 'mate';
+const sc = subj => `--sc:${SUBJ[subj].c};--sb:${SUBJ[subj].b}`;
+const SESS = new Map();
+P.filter(p => p.sesiune).forEach(p => { const k = p.book + ' ' + p.id.split(' ').slice(0, 2).join(' ');
+  if (!SESS.has(k)) SESS.set(k, []); SESS.get(k).push(p); });
+const PAGE = 15;
+const view = document.getElementById('view');
+const CAT = {manual: 'Manual', admitere: 'Admitere', olimpiada: 'Olimpiadă', corint: 'Corint', barrons: "Barron's"};
+const BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+
+let st = {done: {}, stars: [], tests: []};
+try { st = Object.assign(st, JSON.parse(localStorage.getItem('culegeri.v2') || '{}')); } catch (e) {}
+if (st.done && Object.keys(st.done).length) st.done = {};
+const save = () => { try { localStorage.setItem('culegeri.v2', JSON.stringify(st)); } catch (e) {} };
+
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const para = s => esc(s).split(/\n\s*\n/).map(x => `<p>${x.replace(/\n/g, ' ')}</p>`).join('');
+const math = el => { if (window.renderMathInElement) renderMathInElement(el, {delimiters: [
+  {left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}], throwOnError: false}); };
+
+// pentru trimitere ca text simplu (SMS/WhatsApp): formulele LaTeX ($...$) devin text citibil, nu cod KaTeX brut
+const SUP = {'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻','+':'⁺'};
+const SUB = {'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉','-':'₋','+':'₊'};
+const toSup = n => [...n].map(c => SUP[c] || c).join('');
+const toSub = n => [...n].map(c => SUB[c] || c).join('');
+function mathToPlain(m) {
+  return m
+    .replace(/\\text\{([^{}]*)\}/g, '$1').replace(/\\mathrm\{([^{}]*)\}/g, '$1')
+    .replace(/\{,\}/g, ',').replace(/\\,/g, ' ')
+    .replace(/\^\\circ/g, '°').replace(/\\circ/g, '°')
+    .replace(/\\cdot/g, '·').replace(/\\times/g, '×').replace(/\\pm/g, '±')
+    .replace(/\\leq/g, '≤').replace(/\\geq/g, '≥').replace(/\\neq/g, '≠')
+    .replace(/\\rightarrow|\\to\b/g, '→').replace(/\\infty/g, '∞')
+    .replace(/\\alpha/g, 'α').replace(/\\beta/g, 'β').replace(/\\gamma/g, 'γ').replace(/\\[Dd]elta/g, 'Δ')
+    .replace(/\\pi/g, 'π').replace(/\\theta/g, 'θ').replace(/\\lambda/g, 'λ').replace(/\\mu/g, 'μ').replace(/\\omega/g, 'ω')
+    .replace(/\\sqrt\{([^{}]*)\}/g, '√($1)')
+    .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)')
+    .replace(/\^\{(-?\d+)\}/g, (_, n) => toSup(n)).replace(/_\{(-?\d+)\}/g, (_, n) => toSub(n))
+    .replace(/\^\{([^{}]*)\}/g, '^$1').replace(/_\{([^{}]*)\}/g, '_$1')
+    .replace(/\^(-?\d+)/g, (_, n) => toSup(n)).replace(/_(-?\d+)/g, (_, n) => toSub(n))
+    .replace(/\\left|\\right/g, '').replace(/\\[a-zA-Z]+/g, '')   // comenzi LaTeX necunoscute: se elimină doar bara, nu și textul din jur
+    .replace(/[{}]/g, '').trim();
+}
+const texToPlain = s => (s || '').replace(/\$([^$]+)\$/g, (_, m) => mathToPlain(m));
+const inSec = id => P.filter(p => p.sec === id);
+const inCh = c => P.filter(p => p.ch === c);
+const inSubj = id => P.filter(p => p.subj === id);
+const back = (href, label) => `<a class="view-back" href="${href}">${BACK}<span>${esc(label)}</span></a>`;
+const BYNR = new Map(P.map(p => [String(p.nr).toLowerCase(), p]));
+const ICON = {
+  biologie: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3c0 6 10 6 10 12s-10 6-10 6M17 3c0 6-10 6-10 12s10 6 10 6"/><path d="M8.5 7h7M8.5 17h7M10 12h4"/></svg>',
+  mate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h7M7.5 3.5v7M14 5.5l5 5M19 5.5l-5 5M4 17h7M14 15h5M14 19h5"/></svg>',
+  fizica: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1.8"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(120 12 12)"/></svg>',
+  chimie: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.5L4.5 19a1.5 1.5 0 0 0 1.3 2.2h12.4a1.5 1.5 0 0 0 1.3-2.2L14 9.5V3"/><path d="M7 15h10"/></svg>',
+  rezidentiat: '<img class="ic" alt="" src="icon-rez.png">',
+  magistratura: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8 21h8M12 7 5 9.5 2 17a4 4 0 0 0 6 0L5 9.5M12 7l7 2.5L22 17a4 4 0 0 1-6 0l3-7.5M5 9.5h0M19 9.5h0"/></svg>',
+  test: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6M10 4v2M14 4v2"/><rect x="5" y="6" width="14" height="15" rx="2.5"/><path d="M8.5 13.5l2.5 2.5 4.5-5"/></svg>'};
+const remember = (href, code, label, subj) => {  // „Căutate recent”: subcapitole și probleme deschise
+  st.recent = [{href, code, label, subj}, ...(st.recent || []).filter(r => r.href !== href)].slice(0, 8); save();
+};
+
+function home() {
+  setNav('home');
+  const rec = st.recent || [];
+  view.innerHTML = `<div class="home-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" type="search" autocomplete="off" inputmode="text" placeholder="Numărul problemei: M1.1.23, F2.1.5, C1.4.48"></div>
+    <div id="qres"></div>
+    <div class="qa-sec a"><div class="qa">${['mate', 'fizica', 'chimie', 'biologie'].map(k => `<button type="button" data-href="#/m/${k}" style="${sc(k)}"><span class="qa-head">${ICON[k]}<b>${SUBJ[k].name}</b></span><small>${D.chapters.filter(c => c.subj === k).length} capitole</small></button>`).join('')}</div></div>
+    <div class="qa-sec b" style="margin-bottom:20px"><div class="qa">${['rezidentiat', 'magistratura'].map(k => `<button type="button" data-href="#/m/${k}" style="${sc(k)}"><span class="qa-head">${ICON[k]}<b>${SUBJ[k].name}</b></span><small>${D.chapters.filter(c => c.subj === k).length} capitole</small></button>`).join('')}</div></div>
+    ${rec.length ? `<div class="h-title"><span>Căutate recent</span><button type="button" id="clrRec">Șterge</button></div>
+    <div class="list rec">${rec.map(r => `<div class="item" style="${sc(r.subj in SUBJ ? r.subj : 'mate')}" data-href="${r.href}"><span class="code">${esc(r.code)}</span><span class="name">${esc(r.label)}</span><span class="chev">›</span></div>`).join('')}</div>` : ''}`;
+  links();
+  const q = document.getElementById('q'), res = document.getElementById('qres');
+  q.oninput = () => {
+    const v = q.value.trim().toLowerCase().replace(/\s+/g, '').replace(/,/g, '.');
+    if (!v) { res.innerHTML = ''; return; }
+    let hits = BYNR.has(v) ? [BYNR.get(v)] : [];
+    if (!hits.length) hits = P.filter(p => String(p.nr).toLowerCase().startsWith(v) || String(p.nr).toLowerCase().endsWith('.' + v) && /^\d/.test(v) && v.includes('.')).slice(0, 12);
+    res.innerHTML = hits.length ? `<div class="list" style="margin-bottom:16px">${hits.map(p => `<div class="item" style="${sc(p.subj)}" data-href="#/n/${p.nr}"><span class="code">${p.nr}</span><span class="name">${esc((SEC.get(p.sec) || {}).name || '')}<small>problema ${String(p.nr).split('.').pop()}</small></span><span class="chev">›</span></div>`).join('')}</div>`
+      : '<p class="muted" style="margin:0 4px 16px">Nicio problemă cu acest număr.</p>';
+    res.querySelectorAll('[data-href]').forEach(e => e.onclick = () => location.hash = e.dataset.href);
+  };
+  q.onkeydown = e => { if (e.key === 'Enter') { const f = res.querySelector('[data-href]'); if (f) f.click(); } };
+  const c = document.getElementById('clrRec'); if (c) c.onclick = () => { st.recent = []; save(); home(); };
+}
+
+function one(nr) {
+  const p = BYNR.get(String(nr).toLowerCase());
+  if (!p) return home();
+  setNav('home'); tintView(p.subj in SUBJ ? p.subj : '');
+  const s = SEC.get(p.sec), list = inSec(p.sec), i = list.indexOf(p);
+  remember('#/n/' + p.nr, p.nr, (s ? s.name : '') + ' — problema ' + (i + 1), p.subj);
+  view.innerHTML = `<div class="subhead">${back('#/s/' + p.sec + '/' + (Math.floor(i / PAGE) + 1), s ? s.id + ' ' + s.name : 'Înapoi')}</div><div id="list"></div>
+    <div class="pager">${i > 0 ? `<a href="#/n/${list[i - 1].nr}">‹ ${list[i - 1].nr}</a>` : ''}${i + 1 < list.length ? `<a href="#/n/${list[i + 1].nr}">${list[i + 1].nr} ›</a>` : ''}</div>`;
+  document.getElementById('list').appendChild(card(p));
+}
+
+const tintView = subj => { view.style.setProperty('--vc', subj ? SUBJ[subj].c : ''); view.style.setProperty('--vb', subj ? SUBJ[subj].b : ''); if (!subj) { view.style.removeProperty('--vc'); view.style.removeProperty('--vb'); } };
+const setNav = go => document.querySelectorAll('#bnav [data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === go));
+
+function subject(id) {
+  if (!SUBJ[id]) id = 'mate';
+  setNav('home'); tintView(id);
+  const chs = D.chapters.filter(c => c.subj === id);
+  const sess = [...SESS.values()].filter(l => l[0].subj === id);
+  view.innerHTML = `${back('#/', 'Acasă')}<div class="hello">${SUBJ[id].name}</div>
+    <div class="hello-sub">${chs.length} capitole · ${inSubj(id).length} probleme</div>
+    <div class="list">${chs.map(c => `<div class="item tint" style="${sc(id)}" data-href="#/c/${c.id}"><span class="code">${({mate: 'M', fizica: 'F', chimie: 'C', biologie: 'B', rezidentiat: 'R', magistratura: 'J'})[id]}${c.id % 10}</span>
+      <span class="name">${esc(c.name)}<small>${D.sections.filter(s => s.ch === c.id).length} subcapitole · ${inCh(c.id).length} probleme</small></span><span class="chev">›</span></div>`).join('')}
+    ${sess.length ? `<div class="item adm" style="${sc(id)}" data-href="#/as/${id}"><span class="name">Subiecte de admitere și simulări<small>${sess.length} sesiuni · ${sess.reduce((n, l) => n + l.length, 0)} probleme</small></span><span class="chev">›</span></div>` : ''}</div>`;
+  links();
+}
+
+function chapter(c) {
+  const ch = chapOf(c), subj = subjOfCh(c);
+  setNav('home'); tintView(subj);
+  view.innerHTML = `${back('#/m/' + subj, SUBJ[subj].name)}<div class="level-title">${esc(ch.name)}</div>
+    <div class="list">${D.sections.filter(s => s.ch === c).map(s => `<div class="item tint" style="${sc(subj)}" data-href="#/s/${s.id}/1"><span class="code">${s.id}</span>
+      <span class="name">${esc(s.name)}<small>${inSec(s.id).length} probleme</small></span><span class="chev">›</span></div>`).join('')}</div>`;
+  links();
+}
+
+function sessions(subj) {
+  if (!SUBJ[subj]) subj = 'mate';
+  setNav('home'); tintView(subj);
+  view.innerHTML = `${back('#/m/' + subj, SUBJ[subj].name)}<div class="level-title">Subiecte de admitere și simulări</div>
+    <div class="list">${[...SESS].filter(([k, l]) => l[0].subj === subj).map(([k, l]) => `<div class="item" style="${sc(subj)}" data-href="#/adm/${encodeURIComponent(k)}">
+      <span class="name">${esc(l[0].sesiune || k)}<small>${l.length} probleme</small></span><span class="chev">›</span></div>`).join('')}</div>`;
+  links();
+}
+
+function session(k) {
+  const l = SESS.get(k);
+  if (!l) return subject('mate');
+  setNav('home'); tintView(l[0].subj);
+  view.innerHTML = `${back('#/as/' + l[0].subj, 'Subiecte de admitere')}<div class="level-title">${esc(l[0].sesiune || k)}</div><div id="list"></div>`;
+  const L = document.getElementById('list');
+  l.forEach(p => L.appendChild(card(p)));
+}
+
+function links() {
+  view.querySelectorAll('[data-href]').forEach(e => e.onclick = ev => e.closest('.qa') ? shatter(e, ev, () => location.hash = e.dataset.href) : location.hash = e.dataset.href);
+}
+/* pagina principală: la apăsare, iconița din buton se sparge în cioburi (butonul rămîne întreg) */
+function shatter(btn, ev, done) {
+  const ic = btn.querySelector('svg, img.ic');
+  if (!ic || btn.dataset.boom || matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+  btn.dataset.boom = 1;
+  const r = ic.getBoundingClientRect(), W = r.width, H = r.height, color = getComputedStyle(ic).color;
+  const layer = document.createElement('div');
+  layer.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${W}px;height:${H}px;pointer-events:none;z-index:9999;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))`;
+  document.body.appendChild(layer);
+  const n = 3, cw = W / n, rh = H / n, jit = (v, m) => v + (Math.random() - .5) * m;
+  // grilă de puncte ușor deplasate, fiecare celulă tăiată în două triunghiuri
+  const pt = [];
+  for (let y = 0; y <= n; y++) { pt[y] = []; for (let x = 0; x <= n; x++)
+    pt[y][x] = [x === 0 || x === n ? x * cw : jit(x * cw, cw * .7), y === 0 || y === n ? y * rh : jit(y * rh, rh * .7)]; }
+  const tris = [];
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const a = pt[y][x], b = pt[y][x + 1], c = pt[y + 1][x + 1], d = pt[y + 1][x];
+    if ((x + y) % 2) tris.push([a, b, c], [a, c, d]); else tris.push([a, b, d], [b, c, d]);
+  }
+  // iconița se umflă o clipă, apoi se sparge
+  const pop = ic.animate([{transform: 'scale(1)'}, {transform: 'scale(1.8)'}], {duration: 130, easing: 'ease-out', fill: 'forwards'});
+  pop.finished.then(() => {
+    ic.style.visibility = 'hidden';
+    const anims = tris.map(t => {
+      const s = document.createElement('div'), cx = (t[0][0] + t[1][0] + t[2][0]) / 3, cy = (t[0][1] + t[1][1] + t[2][1]) / 3;
+      s.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;color:${color};transform-origin:${cx}px ${cy}px;clip-path:polygon(${t.map(p => `${p[0]}px ${p[1]}px`).join(',')})`;
+      const c = ic.cloneNode(true); c.style.cssText = `width:${W}px;height:${H}px;margin:0;display:block`; c.setAttribute('stroke-width', '2.6'); s.appendChild(c);
+      layer.appendChild(s);
+      let dx = cx - W / 2, dy = cy - H / 2; const len = Math.hypot(dx, dy) || 1; dx /= len; dy /= len;
+      const f = 50 + Math.random() * 60, rot = (Math.random() - .5) * 720;
+      return s.animate([
+        {transform: 'translate(0,0) rotate(0) scale(1.8)', opacity: 1},
+        {transform: `translate(${dx * f * .65}px,${dy * f * .65 - 12}px) rotate(${rot * .6}deg) scale(2.1)`, opacity: 1, offset: .4},
+        {transform: `translate(${dx * f}px,${dy * f + 60}px) rotate(${rot}deg) scale(1.2)`, opacity: 0}
+      ], {duration: 600 + Math.random() * 250, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards'});
+    });
+    Promise.all(anims.map(a => a.finished)).finally(() => layer.remove());
+  });
+  setTimeout(done, 430);
+}
+
+let filt = {cat: ''};
+function section(id, page) {
+  const s = SEC.get(id), subj = subjOfCh(s.ch);
+  setNav('home'); tintView(subj);
+  if (page === 1) remember('#/s/' + id + '/1', s.id, s.name, subj);
+  let list = inSec(id);
+  const cats = Object.entries(CAT).filter(([k]) => list.some(p => p.cat === k));
+  if (cats.length < 2) filt.cat = '';
+  if (filt.cat) list = list.filter(p => p.cat === filt.cat);
+  const pages = Math.max(1, Math.ceil(list.length / PAGE));
+  page = Math.min(Math.max(1, page), pages);
+  const chip = (v, t) => `<button class="chip ${filt.cat === v ? 'on' : ''}" data-v="${v}">${t}</button>`;
+  view.innerHTML = `<div class="subhead">${back('#/c/' + s.ch, chapOf(s.ch).name)}<div class="level-title">${s.id} ${esc(s.name)}</div>
+    ${cats.length > 1 ? `<div class="filters">${chip('', 'Toate')}${cats.map(([k, t]) => chip(k, t)).join('')}</div>` : ''}</div>
+    <div id="list"></div>${pager(page, pages, p => `#/s/${id}/${p}`)}`;
+  view.querySelectorAll('.chip').forEach(b => b.onclick = () => { filt.cat = b.dataset.v; section(id, 1); });
+  const L = document.getElementById('list');
+  list.slice((page - 1) * PAGE, page * PAGE).forEach(p => L.appendChild(card(p)));
+}
+
+function pager(page, pages, href) {
+  if (pages < 2) return '';
+  return `<div class="pager">${page > 1 ? `<a href="${href(page - 1)}">‹</a>` : ''}
+    <span class="muted">pagina ${page} / ${pages}</span>${page < pages ? `<a href="${href(page + 1)}">›</a>` : ''}</div>`;
+}
+
+function card(p, opt = {}) {
+  const el = document.createElement('div');
+  el.className = 'prob';
+  el.style.cssText = sc(p.subj in SUBJ ? p.subj : 'mate');
+  let mine = null;   // răspunsul dat acum; nu se mai păstrează la reintrare (2026-11-05)
+  const letters = Object.keys(p.opts);
+  const tag = p.cat !== 'admitere' ? (CAT[p.cat] || '') : '';
+  el.innerHTML = `<div class="ph"><span class="pid">${p.nr || p.id}</span>${tag ? `<span class="lvl">${tag}</span>` : ''}<span class="sp"></span>
+      <button class="star ${st.stars.includes(p.uid) ? 'on' : ''}" aria-label="Marchează">★</button></div>
+    <div class="txt">${para(p.text)}</div>${p.fig ? `<div class="fig">Figură: ${esc(p.fig)}</div>` : ''}
+    ${letters.length ? `<div class="opts">${letters.map(l => `<button class="opt" data-l="${l}"><span class="l">${l})</span><span>${esc(p.opts[l])}</span></button>`).join('')}</div>
+    <div class="verdict"></div>
+    <div class="acts">${opt.test ? '' : `<button class="ra">Răspuns</button>${p.sol || p.hint ? '<button class="rz">Rezolvare</button>' : ''}`}</div>`
+    : `<div class="acts" style="margin-top:10px">${p.res ? '<button class="rr">Rezultat</button>' : ''}${p.sol ? '<button class="rz">Rezolvare</button>' : ''}<button class="dn">${mine ? '✓ Rezolvată' : 'Am rezolvat-o'}</button></div>`}
+    <div class="out"></div>`;
+  const out = el.querySelector('.out'), verdict = el.querySelector('.verdict');
+  const multi = !!p.ans && /^[a-f]{2,}$/.test(p.ans);
+  const fixed = !!p.ans && p.ans.includes(',');
+  const right = l => multi ? p.ans.includes(l) : l === p.ans;
+  const isOk = a => multi ? [...(a || '')].sort().join('') === p.ans : a === p.ans;
+  const mark = chosen => {
+    el.querySelectorAll('.opt').forEach(b => {
+      b.classList.remove('sel');
+      b.classList.toggle('ok', right(b.dataset.l));
+      b.classList.toggle('bad', !!chosen && chosen.includes(b.dataset.l) && !right(b.dataset.l));
+    });
+    if (!p.ans) { verdict.className = 'verdict'; verdict.textContent = p.corr ? 'Nicio variantă nu este corectă — vezi rezolvarea.' : ''; return; }
+    if (fixed) { verdict.className = 'verdict'; verdict.textContent = `Răspunsuri: ${p.ans.toUpperCase()}`; return; }
+    if (!chosen) { verdict.className = 'verdict'; verdict.textContent = ''; return; }
+    verdict.className = 'verdict ' + (isOk(chosen) ? 'ok' : 'bad');
+    verdict.textContent = isOk(chosen) ? 'Corect!' : `Greșit — răspunsul corect este ${[...p.ans].join(', ')}`;
+  };
+  const answer = a => {
+    if (opt.test && opt.answered()) return;
+    mine = {a, ok: isOk(a)};
+    mark(a);
+    if (opt.test) opt.onAnswer(isOk(a));
+  };
+  if (multi) {
+    const pick = new Set();
+    verdict.insertAdjacentHTML('beforebegin', '<div class="acts" style="margin-bottom:6px"><span class="muted" style="flex:1;font-size:0.85rem">Pot fi corecte mai multe variante.</span><button class="chk btn-p">Verifică</button></div>');
+    el.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      if (opt.test && opt.answered()) return;
+      pick.has(b.dataset.l) ? pick.delete(b.dataset.l) : pick.add(b.dataset.l);
+      b.classList.toggle('sel', pick.has(b.dataset.l));
+    });
+    el.querySelector('.chk').onclick = () => answer([...pick].sort().join(''));
+  } else if (fixed) {
+    el.querySelectorAll('.opt').forEach(b => b.onclick = () => mark(''));
+  } else {
+    el.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(b.dataset.l));
+  }
+  el.querySelector('.star').onclick = e => {
+    const i = st.stars.indexOf(p.uid); i < 0 ? st.stars.push(p.uid) : st.stars.splice(i, 1); save();
+    e.currentTarget.classList.toggle('on', i < 0);
+    if (i >= 0 && opt.onUnstar) opt.onUnstar(el);   // în Favorite: problema dispare din listă
+  };
+  const show = (title, html) => { out.innerHTML = `<div class="reveal"><h4>${title}</h4>${html}</div>`; math(out); };
+  const ra = el.querySelector('.ra'), rz = el.querySelector('.rz');
+  if (ra) ra.onclick = () => { mark(mine ? mine.a : null);
+    const ls = p.ans ? (p.ans.includes(',') ? p.ans.split(',') : [...p.ans]) : [];
+    show('Răspuns', (ls.length > 1 ? `<p><b>${ls.join(', ').toUpperCase()}</b></p>`
+      : p.corr ? `<p><b>${esc(p.corr[0].toUpperCase() + p.corr.slice(1))}</b></p>` : `<p><b>${p.ans ? p.ans + ')' : '—'}</b> ${p.ans && p.opts[p.ans] ? esc(p.opts[p.ans]) : ''}</p>`)
+      + (p.hint ? para(p.hint) : '')); };
+  if (rz) rz.onclick = () => show(p.sol ? 'Rezolvare' : 'Indicație',
+    para(p.sol || p.hint));
+  const rr = el.querySelector('.rr'), dn = el.querySelector('.dn');
+  if (rr) rr.onclick = () => show('Rezultat', para(p.res));
+  if (dn) dn.onclick = () => {
+    mine = mine ? null : {ok: true};
+    dn.textContent = mine ? '✓ Rezolvată' : 'Am rezolvat-o';
+  };
+  math(el);
+  return el;
+}
+
+/* ---------- Test ---------- */
+let tcfg = {subj: 'mate', ch: 0, n: 10};
+try { tcfg = Object.assign(tcfg, JSON.parse(localStorage.getItem('equiz.test') || '{}')); } catch (e) {}
+function testSetup() {
+  setNav('test');
+  if (!tcfg.subj || !SUBJ[tcfg.subj]) tcfg.subj = 'mate';
+  const segS = Object.entries(SUBJ).map(([k, s]) => [k, s.name, s.c, s.b]);
+  const chs = D.chapters.filter(c => !tcfg.subj || c.subj === tcfg.subj);
+  if (tcfg.ch && !chs.some(c => c.id === tcfg.ch)) tcfg.ch = 0;
+  view.innerHTML = `<div class="hello">Testare</div><div class="hello-sub">Probleme grilă alese la întâmplare, cu scor și revizuire la final.</div>
+    <div class="panel"><h3>Materia</h3><div class="seg" id="tS">${segS.map(([k, t, c, b]) => `<button class="${tcfg.subj === k ? 'on' : ''}" data-v="${k}" style="--sc:${c};--sb:${b}">${t}</button>`).join('')}</div>
+      <h3>Capitolul</h3><select id="tC"><option value="0">Toate capitolele</option>${chs.map(c => `<option value="${c.id}" ${tcfg.ch === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+      <h3>Numărul de probleme</h3><div class="seg" id="tN">${[5, 10, 20, 30].map(n => `<button class="${tcfg.n === n ? 'on' : ''}" data-v="${n}">${n}</button>`).join('')}</div>
+      <button class="start" id="tGo">Începe testul</button></div>
+    ${st.tests.length ? `<div class="panel"><h3>Ultimele teste</h3><div class="hist">${st.tests.slice(-8).reverse().map(t => `<div><span>${esc(t.what)}</span><b>${t.score}/${t.n}</b></div>`).join('')}</div></div>` : ''}`;
+  const keep = () => { try { localStorage.setItem('equiz.test', JSON.stringify(tcfg)); } catch (e) {} };
+  view.querySelectorAll('#tS button').forEach(b => b.onclick = () => { tcfg.subj = b.dataset.v; keep(); testSetup(); });
+  view.querySelectorAll('#tN button').forEach(b => b.onclick = () => { tcfg.n = +b.dataset.v; keep(); testSetup(); });
+  document.getElementById('tC').onchange = e => { tcfg.ch = +e.target.value; keep(); };
+  document.getElementById('tGo').onclick = () => location.hash = `#/test/${tcfg.subj || 'all'}/${tcfg.ch}/${tcfg.n}/${Date.now() % 1000000}`;
+}
+
+function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+function testRun(subj, ch, n, seed) {
+  setNav('test');
+  const pool = (ch ? inCh(ch) : subj !== 'all' ? inSubj(subj) : P).filter(p => p.ans && !p.ans.includes(',') && Object.keys(p.opts).length);
+  const r = rng(seed || 1), picks = [], copy = pool.slice();
+  while (picks.length < n && copy.length) picks.push(copy.splice(Math.floor(r() * copy.length), 1)[0]);
+  const what = ch ? chapOf(ch).name : subj !== 'all' ? SUBJ[subj].name : 'Toate materiile';
+  let i = 0, score = 0, done = false;
+  const step = () => {
+    if (i >= picks.length) {
+      st.tests.push({what, score, n: picks.length, t: Date.now()}); st.tests = st.tests.slice(-30); save();
+      view.innerHTML = `${back('#/test', 'Test nou')}<div class="panel"><div class="score">${score} / ${picks.length}</div>
+        <p class="score-sub">răspunsuri corecte · ${esc(what)}</p>
+        <button class="start" id="again">Alt test la fel</button></div><div class="level-title">Revizuire</div><div id="rev"></div>`;
+      document.getElementById('again').onclick = () => location.hash = `#/test/${subj}/${ch}/${n}/${Date.now() % 1000000}`;
+      const R = document.getElementById('rev'); picks.forEach(p => R.appendChild(card(p)));
+      return;
+    }
+    done = false;
+    view.innerHTML = `<div class="tbar"><span>${i + 1} / ${picks.length}</span><div class="tprog"><i style="width:${100 * i / picks.length}%"></i></div><span>scor ${score}</span></div>
+      <div id="q"></div><div class="next"><button id="nx" class="btn-p">${i + 1 < picks.length ? 'Următoarea ›' : 'Vezi rezultatul'}</button></div>`;
+    document.getElementById('q').appendChild(card(picks[i], {test: true, answered: () => done, onAnswer: ok => { done = true; if (ok) score++; }}));
+    document.getElementById('nx').onclick = () => { i++; step(); window.scrollTo(0, 0); };
+  };
+  if (!picks.length) { view.innerHTML = `${back('#/test', 'Test')}<p class="muted">Nu există probleme grilă pentru alegerea făcută.</p>`; return; }
+  step();
+}
+
+// lista favoritelor ca text, exact cum apar în cardul din Favorite: cod, enunț, variante de răspuns — fără răspunsul corect și fără rezolvare
+function favText(l) {
+  return 'Problemele mele favorite — eQuizSense\n\n' + l.map(p => {
+    const opts = Object.keys(p.opts || {}).map(k => `${k}) ${texToPlain(p.opts[k])}`).join('\n');
+    return (p.nr || p.id) + '\n' + texToPlain((p.text || '').trim()) + (opts ? '\n' + opts : '');
+  }).join('\n\n');
+}
+function favMsg(text) {
+  const m = document.getElementById('favMsg'); if (!m) return;
+  m.textContent = text; m.classList.add('show');
+  clearTimeout(favMsg.t); favMsg.t = setTimeout(() => m.classList.remove('show'), 2500);
+}
+async function favCopy(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+  }
+}
+function starred() {
+  setNav('stele');
+  const l = st.stars.map(u => byU.get(u)).filter(Boolean);
+  view.innerHTML = `<div class="hello">Favorite</div><div class="hello-sub">${l.length ? `${l.length} ${l.length === 1 ? 'problemă favorită' : 'probleme favorite'} · atinge ★ ca s-o scoți din listă` : 'Apasă ★ la o problemă ca s-o regăsești aici.'}</div>` +
+    (l.length ? '<div class="fav-actions"><button type="button" id="favCopy">Copiază lista</button><button type="button" id="favShare">Trimite lista</button><button type="button" id="favClear">Golește lista</button><span class="fav-msg" id="favMsg"></span></div>' : '') + '<div id="list"></div>';
+  const L = document.getElementById('list');
+  const gone = el => { el.classList.add('fav-out'); setTimeout(starred, 250); };
+  l.forEach(p => L.appendChild(card(p, {onUnstar: gone})));
+  const fc = document.getElementById('favClear');
+  if (fc) fc.onclick = () => { if (confirm('Ștergi toate problemele din Favorite?')) { st.stars = []; save(); starred(); } };
+  const fcp = document.getElementById('favCopy');
+  if (fcp) fcp.onclick = async () => { await favCopy(favText(l)); favMsg('Lista a fost copiată.'); };
+  const fsh = document.getElementById('favShare');
+  if (fsh) fsh.onclick = async () => {
+    const text = favText(l), title = 'Favorite — eQuizSense';
+    // meniul de partajare al telefonului (pluginul Capacitor Share), altfel cel al browserului, altfel copiere
+    const Share = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
+    try {
+      if (Share && Share.share) { await Share.share({title, text, dialogTitle: 'Trimite lista'}); return; }
+      if (navigator.share) { await navigator.share({title, text}); return; }
+    } catch (err) { if (/cancel|abort/i.test(String(err && (err.message || err.name)))) return; }
+    await favCopy(text); favMsg('Lista a fost copiată (trimiterea nu e disponibilă aici).');
+  };
+}
+
+function route() {
+  const h = location.hash.replace(/^#\/?/, '').split('/');
+  tintView('');
+  window.scrollTo(0, 0);
+  if (h[0] === 'm') return subject(h[1]);
+  if (h[0] === 'c' && chapOf(+h[1]).id) return chapter(+h[1]);
+  if (h[0] === 's' && SEC.has(h[1])) return section(h[1], +h[2] || 1);
+  if (h[0] === 'test') return h[1] ? testRun(h[1], +h[2] || 0, +h[3] || 10, +h[4] || 1) : testSetup();
+  if (h[0] === 'stele') return starred();
+  if (h[0] === 'n' && h[1]) return one(h[1]);
+  if (h[0] === 'adm' && h[1]) return session(decodeURIComponent(h[1]));
+  if (h[0] === 'as') return sessions(h[1]);
+  home();
+}
+document.querySelectorAll('#bnav [data-go]').forEach(b => b.onclick = () => {
+  const g = b.dataset.go;
+  location.hash = g === 'test' ? '#/test' : g === 'stele' ? '#/stele' : '#/';
+});
+const syncHdrH = () => document.documentElement.style.setProperty('--hdrh', document.getElementById('appHeader').offsetHeight + 'px');
+syncHdrH();
+window.addEventListener('resize', syncHdrH);
+document.getElementById('appHeader').onclick = e => { if (!e.target.closest('.theme-btn')) location.hash = '#/'; };
+document.getElementById('appHeader').onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('.theme-btn')) { e.preventDefault(); location.hash = '#/'; } };
+document.getElementById('themeBtn').onclick = () => {
+  const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme = dark ? 'light' : 'dark';
+  try { localStorage.setItem('equiz.theme', r.dataset.theme); } catch (e) {}
+  if (window.eqThemeChanged) window.eqThemeChanged();
+};
+document.getElementById('aboutBtn').onclick = () => {
+  document.getElementById('aboutStats').innerHTML = Object.entries(SUBJ).map(([k, s]) =>
+    `<li><b>${s.name}</b>: ${inSubj(k).length} probleme, ${D.chapters.filter(c => c.subj === k).length} capitole</li>`).join('');
+  document.getElementById('aboutVer').textContent = document.getElementById('appFooter').textContent;
+  document.getElementById('aboutDlg').showModal();
+  loadOtherApps();
+};
+let otherAppsLoaded = false;
+function loadOtherApps() {
+  if (otherAppsLoaded) return; otherAppsLoaded = true;
+  fetch('https://silviuinf.github.io/esense-apps/apps.json').then(r => r.json()).then(data => {
+    const list = (data.apps || []).filter(a => a.id !== 'equizsense');
+    document.getElementById('otherApps').innerHTML = list.map(a =>
+      `<li><a href="${a.url || 'https://play.google.com/store/apps/details?id=' + a.package}" target="_blank" rel="noopener">${a.name}</a> – ${a.desc.ro || a.desc.en || ''}</li>`).join('');
+  }).catch(() => {});
+}
+window.addEventListener('hashchange', route);
+window.addEventListener('load', route);
+if (document.readyState === 'complete') route();   // 'load' s-ar putea să fi trecut deja (verificarea conținutului nou e async, înainte de acest punct)
+
+})();
+</script>
+<!-- varianta web pentru Android: memorie offline, contor anonim de instalări, îndemn de instalare în Chrome (+ link Google Play) -->
+<style>
+#android-install{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:10px;align-items:flex-start;
+  background:var(--surface,#fff);color:var(--text,#18202b);border:1px solid var(--border,#d9dee6);border-radius:14px;padding:12px 14px;
+  box-shadow:0 6px 24px rgba(0,0,0,.18);font-size:13.5px;line-height:1.4}
+#android-install b{display:block;margin-bottom:2px}
+#android-install .x{flex:none;appearance:none;border:0;background:none;color:inherit;font-size:20px;line-height:1;padding:0 2px;cursor:pointer}
+#android-install .inst{display:inline-block;appearance:none;border:0;cursor:pointer;margin:6px 6px 0 0;font:inherit;font-size:14px;font-weight:700;line-height:1;padding:9px 16px;border-radius:999px;background:#1a73e8;color:#fff}
+#android-install .play{display:inline-block;margin-top:6px;color:inherit;font-weight:600}
+</style>
+<script>
+if ('serviceWorker' in navigator) {
+  if (location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  // versiune nouă încărcată pe GitHub: noul service worker preia pagina -> reîncărcare o singură dată, ca să apară imediat
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (hadController && !reloaded) { reloaded = true; location.reload(); }
+  });
+}
+// contor anonim: la prima deschidere a aplicației instalate se trimite doar „+1” pentru această aplicație (varianta Android web).
+// Pe Android, aplicațiile instalate din Chrome împart memoria site-ului, deci semnul „numărat” e separat pentru fiecare aplicație.
+(function () {
+  const installed = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: minimal-ui)').matches;
+  const flag = 'esense_web_counted_equizsense';
+  let counted = false; try { counted = localStorage.getItem(flag) === '1'; } catch (e) {}
+  if (!installed || counted || location.protocol !== 'https:') return;
+  fetch('https://eactivitati-plata.silviuinf.workers.dev/i?app=equizsense_android', { method: 'POST', mode: 'no-cors', keepalive: true })
+    .then(() => { try { localStorage.setItem(flag, '1'); } catch (e) {} }, () => {});
+})();
+// îndemn de instalare: în Chrome butonul „Instalează” (fereastra Chrome); în alte browsere, indicația din meniu; plus linkul din Google Play
+(function () {
+  const installed = matchMedia('(display-mode: standalone)').matches;
+  const tip = 'android_install_tip_equizsense';
+  let seen = false; try { seen = localStorage.getItem(tip) === '1'; } catch (e) {}
+  if (installed || seen) return;
+  const ro = (typeof lang === 'string' ? lang : (navigator.language || '')).startsWith('ro');
+  const PLAY = {eautosense: 'auto.sense.ro', edrinksense: 'ro.edrinksense.app', ediscoversense: 'ro.ediscoversense.app', eactivitati: 'rev3.caen.ro'}['equizsense'];
+  const play = PLAY ? `<a class="play" href="https://play.google.com/store/apps/details?id=${PLAY}">${ro ? 'sau din Google Play' : 'or from Google Play'}</a>` : '';
+  const box = document.createElement('div');
+  box.id = 'android-install';
+  let deferred = null;
+  const close = () => { box.remove(); try { localStorage.setItem(tip, '1'); } catch (e) {} };
+  const show = () => {
+    const how = deferred
+      ? `<button type="button" class="inst">${ro ? 'Instalează' : 'Install'}</button>`
+      : (ro ? 'Apasă meniul ⋮ al browserului, apoi „Instalează aplicația” sau „Adaugă pe ecranul de pornire”.' : 'Tap the browser menu ⋮, then “Install app” or “Add to Home screen”.');
+    box.innerHTML = `<div><b>${ro ? 'Instalează aplicația pe telefon' : 'Install the app on your phone'}</b>${how} ${play}</div>`
+      + `<button type="button" class="x" aria-label="${ro ? 'Închide' : 'Close'}">×</button>`;
+    box.querySelector('.x').onclick = close;
+    const b = box.querySelector('.inst');
+    if (b) b.onclick = () => { deferred.prompt(); deferred.userChoice.then(close, close); };
+    if (!box.isConnected) document.body.appendChild(box);
+  };
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; show(); });
+  addEventListener('appinstalled', () => box.remove());
+  setTimeout(() => { if (!deferred) show(); }, 4000);
+})();
+</script>
+
+</body>
+</html>
