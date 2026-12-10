@@ -1,6 +1,6 @@
-// Service worker comun pentru variantele web (iPhone) ale aplicațiilor eSense.
+// Service worker pentru varianta web Android (/web/) a aplicațiilor eSense.
 // Numele memoriei și lista fișierelor de bază sunt completate de scriptul de construire.
-const CACHE = 'equizsense_web-33b7777471';
+const CACHE = 'equizsense_web-cce8d1ab0c';
 const CORE = ["./", "culegere.json", "icon-rez.png", "icon.png", "index.html", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "lib/katex/katex.min.css", "lib/katex/katex.min.js", "lib/katex/contrib/auto-render.min.js", "lib/katex/contrib/mhchem.min.js", "lib/katex/fonts/KaTeX_AMS-Regular.woff2", "lib/katex/fonts/KaTeX_Caligraphic-Bold.woff2", "lib/katex/fonts/KaTeX_Caligraphic-Regular.woff2", "lib/katex/fonts/KaTeX_Fraktur-Bold.woff2", "lib/katex/fonts/KaTeX_Fraktur-Regular.woff2", "lib/katex/fonts/KaTeX_Main-Bold.woff2", "lib/katex/fonts/KaTeX_Main-BoldItalic.woff2", "lib/katex/fonts/KaTeX_Main-Italic.woff2", "lib/katex/fonts/KaTeX_Main-Regular.woff2", "lib/katex/fonts/KaTeX_Math-BoldItalic.woff2", "lib/katex/fonts/KaTeX_Math-Italic.woff2", "lib/katex/fonts/KaTeX_SansSerif-Bold.woff2", "lib/katex/fonts/KaTeX_SansSerif-Italic.woff2", "lib/katex/fonts/KaTeX_SansSerif-Regular.woff2", "lib/katex/fonts/KaTeX_Script-Regular.woff2", "lib/katex/fonts/KaTeX_Size1-Regular.woff2", "lib/katex/fonts/KaTeX_Size2-Regular.woff2", "lib/katex/fonts/KaTeX_Size3-Regular.woff2", "lib/katex/fonts/KaTeX_Size4-Regular.woff2", "lib/katex/fonts/KaTeX_Typewriter-Regular.woff2"];
 
 self.addEventListener('install', e => {
@@ -18,7 +18,9 @@ self.addEventListener('activate', e => {
 // Datele actualizabile de pe GitHub (în afara folderului aplicației) trec neatinse; aplicația le gestionează singură.
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || !req.url.startsWith(self.registration.scope)) return;
+  // folderele mari (sigle, steaguri) nu sunt copiate în /web/: se citesc din varianta iPhone, ../app/, și se păstrează tot aici
+  const shared = new URL('../app/', self.registration.scope).href;
+  if (req.method !== 'GET' || !(req.url.startsWith(self.registration.scope) || req.url.startsWith(shared))) return;
   const key = req.mode === 'navigate' ? './' : req;
   e.respondWith(caches.match(key, {ignoreSearch: true}).then(hit => hit || fetch(req).then(res => {
     if (res.ok && res.type === 'basic') { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
