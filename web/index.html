@@ -17,6 +17,7 @@
 <script defer src="lib/katex/contrib/auto-render.min.js"></script>
 <script>window.CULEGERE_VERSION = "20261120083235";</script>
 <script src="elemente.js"></script>
+<script src="formule.js"></script>
 <style>
   :root{
     --bg:#f4f6f8; --panel:#ffffff; --text:#1c2530; --muted:#6b7684;
@@ -223,6 +224,25 @@
   :root[data-theme="dark"] .start, :root[data-theme="dark"] #bnav .fab .pill{background:#c62828 !important; color:#fff !important;}
   :root[data-theme="dark"] .qa button, :root[data-theme="dark"] .qa button b, :root[data-theme="dark"] .qa button small, :root[data-theme="dark"] .item.adm .name, :root[data-theme="dark"] .seg button, :root[data-theme="dark"] .seg button.on, :root[data-theme="dark"] .chip, :root[data-theme="dark"] .chip.on, :root[data-theme="dark"] .opt, :root[data-theme="dark"] .opt .l, :root[data-theme="dark"] .acts button, :root[data-theme="dark"] #bnav button, :root[data-theme="dark"] #bnav button.on, :root[data-theme="dark"] .view-back, :root[data-theme="dark"] .pager a, :root[data-theme="dark"] .h-title button{color:#fff !important;}
   :root[data-theme="dark"] .view-back{background:var(--vb,#3b2614);}
+  /* FORMULE MATEMATICE (datele: formule.js, generat de formule/build_formule.py) */
+  .fm-off{opacity:.6; cursor:default; box-shadow:none;} .fm-off .code{background:var(--muted); color:var(--panel);}
+  .fm-ic{font-size:1.05rem;} .fm-q{margin:0 0 8px;} .fm-fav.on{border-color:var(--star) !important; background:var(--star-bg) !important; color:var(--star) !important;}
+  .fm-cap{margin-top:18px; color:var(--vc);}
+  .fm-card .ph{margin-bottom:4px;} .fm-card .ph b{font-size:1rem; line-height:1.3;} .fm-card.fm-hit{outline:2px solid var(--sc);}
+  .fm-f{margin:4px 0; font-size:1.05rem; overflow-x:auto; overflow-y:hidden;} .fm-f .katex-display{margin:6px 0;}
+  .fm-r{background:var(--sb); color:var(--sc); border-radius:10px; padding:10px 12px; margin:6px 0; font-weight:600; line-height:1.45;}
+  .fm-card p, .fm-main p{margin:6px 0 0; font-size:0.9rem; line-height:1.6;} .fm-card p span:first-child, .fm-main p span:first-child{color:var(--muted);}
+  .fm-more{display:inline-block; padding:10px 0 2px; font-weight:700; font-size:0.9rem; color:var(--sc); text-decoration:none;}
+  .fm-h{align-items:flex-start; margin-bottom:0;} .fm-h .hello{flex:1;}
+  .fm-b p{margin:0; line-height:1.65;} .fm-b ol, .fm-b ul{margin:0; padding-left:20px; line-height:1.65;} .fm-b li{margin:0 0 4px;}
+  .fm-ask{font-weight:700; line-height:1.55;} .fm-v p{margin:0; line-height:1.6;}
+  .fm-sol{margin-top:8px;} .fm-sol summary{display:inline-block; cursor:pointer; list-style:none; border-radius:999px; padding:8px 16px; background:var(--badge); font-weight:600; font-size:0.88rem;} .fm-sol summary::-webkit-details-marker{display:none;}
+  .fm-sol p{margin:10px 0 0; line-height:1.65; overflow-x:auto;}
+  .fm-det{background:var(--panel); border:1px solid var(--border); border-radius:14px; margin:0 0 10px; box-shadow:var(--shadow);}
+  .fm-det summary{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 16px; cursor:pointer; font-weight:700; list-style:none;}
+  .fm-det summary::-webkit-details-marker{display:none;} .fm-det summary::after{content:'›'; font-size:1.3rem; color:var(--muted); transform:rotate(90deg);} .fm-det[open] summary::after{transform:rotate(-90deg);}
+  .fm-det summary small{display:block; font-weight:500; color:var(--muted); font-size:0.8rem; margin-top:2px;} .fm-det .list{padding:0 10px 10px;} .fm-det .item{box-shadow:none;}
+  .fm-sc{font-size:0.8rem; font-weight:700; border-radius:999px; padding:3px 9px; background:var(--warn-bg); color:var(--warn);} .fm-sc.ok{background:var(--ok-bg); color:var(--ok);}
   /* TABEL PERIODIC (datele: elemente.js, generat de tabel-periodic/build_elemente.py) */
   .tp-tools{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:0 0 12px;}
   .tp-tools a{display:flex; align-items:center; justify-content:center; text-align:center; min-height:44px; padding:6px 8px; border-radius:12px; background:var(--tp-bg); color:var(--tp); font-size:0.88rem; font-weight:700; text-decoration:none;}
@@ -325,6 +345,7 @@
       <li>Apasă pe o variantă ca să vezi dacă e corectă; „Rezolvare” arată pașii.</li>
       <li><b>Test</b>: probleme alese la întâmplare, din toate materiile sau dintr-un capitol, cu scor și revizuire.</li>
       <li><b>Tabel periodic interactiv</b>: fișa fiecărui element, exerciții, masă molară, comparații și variația proprietăților.</li>
+      <li><b>Formule matematice</b>: formulele pe clase și lecții cu exemple pentru înțelegere și aprofundare (clasele V–VIII). Au caracter orientativ și nu înlocuiesc manualul.</li>
       <li>★ adaugă o problemă la Favorite.</li>
       <li><b>Funcționează fără internet (offline)</b>: toate problemele și rezolvările sunt în aplicație. Internetul e folosit doar pentru actualizări de conținut, descărcate automat când ești conectat.</li>
     </ul>
@@ -474,6 +495,7 @@ const inSubj = id => P.filter(p => p.subj === id);
 const back = (href, label) => `<a class="view-back" href="${href}">${BACK}<span>${esc(label)}</span></a>`;
 const BYNR = new Map(P.map(p => [String(p.nr).toLowerCase(), p]));
 const ICON = {
+  formule: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5V4H6l6 8-6 8h12v-1"/></svg>',
   tabel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h4v4h10V4h4v12H3z"/><path d="M3 8h4M17 8h4M3 12h18M7 8v8M12 8v8M17 8v8M7 20h12"/></svg>',
   biologie: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3c0 6 10 6 10 12s-10 6-10 6M17 3c0 6-10 6-10 12s10 6 10 6"/><path d="M8.5 7h7M8.5 17h7M10 12h4"/></svg>',
   mate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h7M7.5 3.5v7M14 5.5l5 5M19 5.5l-5 5M4 17h7M14 15h5M14 19h5"/></svg>',
@@ -493,6 +515,7 @@ function home() {
       <input id="q" type="search" autocomplete="off" inputmode="text" placeholder="Numărul problemei: M1.1.23, F2.1.5, C1.4.48"></div>
     <div id="qres"></div>
     <div class="qa-sec a"><div class="qa">${['mate', 'fizica', 'chimie', 'biologie'].map(k => `<button type="button" data-href="#/m/${k}" style="${sc(k)}"><span class="qa-head">${ICON[k]}<b>${SUBJ[k].name}</b></span><small>${D.chapters.filter(c => c.subj === k).length} capitole</small></button>`).join('')}</div></div>
+    ${Object.keys(FM).length ? `<div class="qa-sec"><div class="qa"><button type="button" class="wide" data-href="#/f" style="${FMC}"><span class="qa-head">${ICON.formule}<b>Formule matematice</b></span><small>Formule și lecții explicate, pe clase</small></button></div></div>` : ''}
     ${EL.length ? `<div class="qa-sec"><div class="qa"><button type="button" class="wide" data-href="#/tp" style="${TPC}"><span class="qa-head">${ICON.tabel}<b>Tabel periodic interactiv</b></span><small>Simboluri, proprietăți, elemente</small></button></div></div>` : ''}
     <div class="qa-sec b" style="margin-bottom:20px"><div class="qa">${['rezidentiat', 'magistratura'].map(k => `<button type="button" data-href="#/m/${k}" style="${sc(k)}"><span class="qa-head">${ICON[k]}<b>${SUBJ[k].name}</b></span><small>${D.chapters.filter(c => c.subj === k).length} capitole</small></button>`).join('')}</div></div>
     ${rec.length ? `<div class="h-title"><span>Căutate recent</span><button type="button" id="clrRec">Șterge</button></div>
@@ -533,7 +556,7 @@ function subject(id) {
   const sess = [...SESS.values()].filter(l => l[0].subj === id);
   view.innerHTML = `${back('#/', 'Acasă')}<div class="hello">${SUBJ[id].name}</div>
     <div class="hello-sub">${chs.length} capitole · ${inSubj(id).length} probleme</div>
-    <div class="list">${id === 'chimie' && EL.length ? `<div class="item tint" style="${TPC}" data-href="#/tp"><span class="code">Na</span><span class="name">Tabel periodic interactiv<small>Simboluri, proprietăți, elemente</small></span><span class="chev">›</span></div>` : ''}${chs.map(c => `<div class="item tint" style="${sc(id)}" data-href="#/c/${esc(c.id)}"><span class="code">${({mate: 'M', fizica: 'F', chimie: 'C', biologie: 'B', rezidentiat: 'R', magistratura: 'J'})[id]}${c.id % 10}</span>
+    <div class="list">${id === 'mate' && Object.keys(FM).length ? `<div class="item tint" style="${FMC}" data-href="#/f"><span class="code">a²</span><span class="name">Formule matematice<small>Formule și lecții explicate, pe clase</small></span><span class="chev">›</span></div>` : ''}${id === 'chimie' && EL.length ? `<div class="item tint" style="${TPC}" data-href="#/tp"><span class="code">Na</span><span class="name">Tabel periodic interactiv<small>Simboluri, proprietăți, elemente</small></span><span class="chev">›</span></div>` : ''}${chs.map(c => `<div class="item tint" style="${sc(id)}" data-href="#/c/${esc(c.id)}"><span class="code">${({mate: 'M', fizica: 'F', chimie: 'C', biologie: 'B', rezidentiat: 'R', magistratura: 'J'})[id]}${c.id % 10}</span>
       <span class="name">${esc(c.name)}<small>${D.sections.filter(s => s.ch === c.id).length} subcapitole · ${inCh(c.id).length} probleme</small></span><span class="chev">›</span></div>`).join('')}
     ${sess.length ? `<div class="item adm" style="${sc(id)}" data-href="#/as/${id}"><span class="name">Subiecte de admitere și simulări<small>${sess.length} sesiuni · ${sess.reduce((n, l) => n + l.length, 0)} probleme</small></span><span class="chev">›</span></div>` : ''}</div>`;
   links();
@@ -1103,6 +1126,129 @@ function tpRoute(h) {
   if (h[1] === 'cmp') return tpCompare(h[2], h[3]);
   tpTable();
 }
+/* ===== FORMULE MATEMATICE: #/f (clasele), #/f/5 (secțiunile), #/f/5/f (Formule), #/f/5/i (Înțelegere), #/f/5/i/0018 (lecția).
+   Datele: window.FORMULE (formule.js, generat de formule/build_formule.py). */
+const FM = window.FORMULE || {}, FMC = sc('mate');
+const FM_ROM = {5: 'V', 6: 'VI', 7: 'VII', 8: 'VIII', 9: 'IX', 10: 'X', 11: 'XI', 12: 'XII'};
+let fm = {star: [], done: {}};
+try { fm = Object.assign(fm, JSON.parse(localStorage.getItem('equiz.formule') || '{}')); } catch (e) {}
+const fmSave = () => { try { localStorage.setItem('equiz.formule', JSON.stringify(fm)); } catch (e) {} };
+const fmUi = {y: {}, cap: '', q: '', fav: false};
+const fmTint = () => { setNav('home'); tintView('mate'); };
+const fmNorm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const fmRule = e => e.f ? e.f.map(x => `<div class="fm-f">$$${esc(x)}$$</div>`).join('') : e.r.map(x => `<div class="fm-r">${esc(x)}</div>`).join('');
+const fmAd = e => e.ad ? '<span class="lvl">aprofundare</span>' : '';
+const fmIds = c => Object.keys(FM[c].lec).filter(i => FM[c].lec[i].q);   // lecțiile explicate; restul sunt doar formule
+const fmCaps = c => FM[c].cap.map(k => ({n: k.n, l: k.l.filter(i => FM[c].lec[i].q)})).filter(k => k.l.length);
+const fmPl = (n, w) => n + (n % 100 > 19 || (n && n % 100 === 0) ? ' de ' : ' ') + w;
+function fmClasses() {
+  fmTint();
+  view.innerHTML = `${back('#/', 'Acasă')}<div class="hello">Formule matematice</div><div class="hello-sub">Alege clasa.</div>
+    <div class="list">${Object.entries(FM_ROM).map(([c, r]) => FM[c]
+      ? `<div class="item tint" style="${FMC}" data-href="#/f/${c}"><span class="code">${r}</span><span class="name">Clasa a ${r}-a<small>${fmPl(Object.keys(FM[c].lec).length, 'formule și reguli')} · ${fmPl(fmIds(c).length, 'lecții')}</small></span><span class="chev">›</span></div>`
+      : `<div class="item fm-off"><span class="code">${r}</span><span class="name">Clasa a ${r}-a<small>în pregătire</small></span></div>`).join('')}</div>`;
+  links();
+}
+function fmClass(c) {
+  fmTint(); fmUi.y = {}; fmUi.cap = ''; fmUi.q = ''; fmUi.fav = false;
+  const n = fmIds(c).length, d = fmIds(c).filter(i => i in fm.done).length;
+  view.innerHTML = `${back('#/f', 'Formule matematice')}<div class="hello">Clasa a ${FM[c].n}-a</div><div class="hello-sub">Matematică · ${FM[c].cap.length} capitole</div>
+    <div class="list"><div class="item tint" style="${FMC}" data-href="#/f/${c}/f"><span class="code fm-ic">a²</span><span class="name"><b>Formule</b><small>Formulele și regulile, pe scurt, pentru recapitulare</small></span><span class="chev">›</span></div>
+    <div class="item tint" style="${FMC}" data-href="#/f/${c}/i"><span class="code fm-ic">?</span><span class="name"><b>Înțelegere</b><small>Lecții explicate, cu exemple pentru înțelegere și aprofundare · ${d} din ${n} verificate</small></span><span class="chev">›</span></div></div>`;
+  links();
+}
+function fmStar(b, i) {
+  const on = !fm.star.includes(i);
+  fm.star = on ? [...fm.star, i] : fm.star.filter(x => x !== i); fmSave();
+  b.classList.toggle('on', on); b.textContent = on ? '★' : '☆'; b.setAttribute('aria-pressed', on);
+}
+const fmStarBtn = i => { const on = fm.star.includes(i); return `<button type="button" class="star ${on ? 'on' : ''}" data-st="${i}" aria-label="Favorite" aria-pressed="${on}">${on ? '★' : '☆'}</button>`; };
+function fmFormulas(c, go) {
+  fmTint();
+  const C = FM[c];
+  if (go && C.lec[go]) { fmUi.cap = ''; fmUi.q = ''; fmUi.fav = false; }
+  view.innerHTML = `${back('#/f/' + c, 'Clasa a ' + C.n + '-a')}<div class="hello">Formule</div><div class="hello-sub">Clasa a ${C.n}-a · atinge „Înțelege” pentru explicații și exemple.</div>
+    <input id="fmQ" class="tp-in fm-q" type="search" autocomplete="off" placeholder="Caută: fracții, arie, procent" aria-label="Caută o formulă" value="${esc(fmUi.q)}">
+    <div class="tp-row"><select id="fmC" aria-label="Capitolul"><option value="">Toate capitolele</option>${C.cap.map((k, n) => `<option value="${n}" ${fmUi.cap === String(n) ? 'selected' : ''}>${esc(k.n)}</option>`).join('')}</select>
+      <button type="button" id="fmS" class="fm-fav ${fmUi.fav ? 'on' : ''}" aria-pressed="${fmUi.fav}">★ Favorite</button></div><div id="fmL"></div>`;
+  const L = document.getElementById('fmL');
+  const draw = () => {
+    const w = fmNorm(fmUi.q).split(/\s+/).filter(Boolean);
+    const html = C.cap.map((k, n) => {
+      if (fmUi.cap !== '' && fmUi.cap !== String(n)) return '';
+      const l = k.l.filter(i => (!fmUi.fav || fm.star.includes(i)) && w.every(x => fmNorm(k.n + ' ' + C.lec[i].t + ' ' + (C.lec[i].r || []).join(' ')).includes(x)));
+      return l.length ? `<div class="level-title fm-cap">${esc(k.n)}</div>${l.map(i => { const e = C.lec[i];
+        return `<div class="prob fm-card" id="f${i}" style="${FMC}"><div class="ph"><b>${esc(e.t)}</b>${fmAd(e)}<span class="sp"></span>${fmStarBtn(i)}</div>${fmRule(e)}
+          ${e.c ? `<p><span>Condiții:</span> ${esc(e.c)}</p>` : ''}${e.f && e.s ? `<p><span>Unde:</span> ${esc(e.s)}</p>` : ''}<p><span>Exemplu:</span> ${esc(e.e)}</p>
+          ${e.q ? `<a class="fm-more" href="#/f/${c}/i/${i}">Înțelege ›</a>` : ''}</div>`; }).join('')}` : '';
+    }).join('');
+    L.innerHTML = html || `<p class="muted">${fmUi.fav && !fm.star.length ? 'Nu ai încă formule favorite. Atinge ☆ la o formulă ca s-o adaugi.' : 'Nicio formulă găsită.'}</p>`;
+    math(L);
+    L.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { fmStar(b, b.dataset.st); if (fmUi.fav) draw(); });
+    L.querySelectorAll('.fm-more').forEach(a => a.addEventListener('click', () => { fmUi.y.f = window.scrollY; }));
+  };
+  draw();
+  document.getElementById('fmQ').oninput = ev => { fmUi.q = ev.target.value; draw(); };
+  document.getElementById('fmC').onchange = ev => { fmUi.cap = ev.target.value; draw(); };
+  const s = document.getElementById('fmS');
+  s.onclick = () => { fmUi.fav = !fmUi.fav; s.classList.toggle('on', fmUi.fav); s.setAttribute('aria-pressed', fmUi.fav); draw(); };
+  const el = go && document.getElementById('f' + go);
+  if (el) { el.scrollIntoView({block: 'center'}); el.classList.add('fm-hit'); }
+  else if (fmUi.y.f) window.scrollTo(0, fmUi.y.f);
+}
+function fmLessons(c) {
+  fmTint();
+  const C = FM[c];
+  view.innerHTML = `${back('#/f/' + c, 'Clasa a ' + C.n + '-a')}<div class="hello">Înțelegere</div><div class="hello-sub">Clasa a ${C.n}-a · exemple pentru înțelegere și aprofundare</div>
+    ${fmCaps(c).map((k, n) => { const d = k.l.filter(i => i in fm.done).length;
+      return `<details class="fm-det" data-n="${n}" ${fmUi.open === c + '.' + n ? 'open' : ''}><summary><span>${esc(k.n)}<small>${k.l.length} lecții${d ? ` · ${d} verificate` : ''}</small></span></summary>
+      <div class="list">${k.l.map(i => `<div class="item" style="${FMC}" data-href="#/f/${c}/i/${i}"><span class="name">${esc(C.lec[i].t)}${C.lec[i].ad ? '<small>aprofundare</small>' : ''}</span>${i in fm.done ? `<span class="fm-sc ${fm.done[i] === 3 ? 'ok' : ''}">${fm.done[i]}/3</span>` : ''}<span class="chev">›</span></div>`).join('')}</div></details>`; }).join('')}`;
+  links();
+  view.querySelectorAll('.fm-det').forEach(d => d.ontoggle = () => { if (d.open) fmUi.open = c + '.' + d.dataset.n; else if (fmUi.open === c + '.' + d.dataset.n) fmUi.open = ''; });
+  view.querySelectorAll('.item').forEach(d => d.addEventListener('click', () => { fmUi.y.i = window.scrollY; }));
+  if (fmUi.y.i) window.scrollTo(0, fmUi.y.i);
+}
+function fmLesson(c, i) {
+  const C = FM[c], e = C.lec[i];
+  if (!e || !e.q) return fmLessons(c);
+  fmTint();
+  const K = fmCaps(c), n = K.findIndex(k => k.l.includes(i)), k = K[n], j = k.l.indexOf(i), pv = k.l[j - 1], nx = k.l[j + 1];
+  fmUi.open = c + '.' + n;
+  const box = (t, s) => s ? `<div class="panel fm-b"><h3>${t}</h3>${Array.isArray(s) ? (t === 'Pașii' ? `<ol>${s.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : `<ul>${s.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`) : `<p>${esc(s)}</p>`}</div>` : '';
+  const Q = e.q.map(q => ({ask: q[0], opts: tpMixed(q[1].map((t, x) => ({t, ok: x === q[2]}))), why: q[3]}));   // variantele se amestecă la fiecare deschidere
+  view.innerHTML = `${back('#/f/' + c + '/i', 'Înțelegere')}<div class="ph fm-h"><div class="hello">${esc(e.t)}</div>${fmStarBtn(i)}</div>
+    <div class="hello-sub">${esc(k.n)} · clasa a ${C.n}-a ${fmAd(e)}</div>
+    <div class="panel fm-main" style="${FMC}">${fmRule(e)}${e.c ? `<p><span>Condiții:</span> ${esc(e.c)}</p>` : ''}<a class="fm-more" href="#/f/${c}/f/${i}">Vezi în Formule ›</a></div>
+    ${box('Explicație', e.x)}${box('De ce funcționează', e.w)}${box('Ce înseamnă simbolurile', e.s)}${box('Când se folosește', e.k)}${box('Pașii', e.p)}
+    ${box('Exemplu rezolvat', e.e)}${box('Exemplu povestit', e.o)}${box('Greșeli frecvente', e.g)}${box('Unde întâlnești', e.a)}
+    <div class="level-title">Verifică-te</div>
+    ${Q.map((q, x) => `<div class="panel fm-qz" data-q="${x}"><div class="fm-ask">${x + 1}. ${esc(q.ask)}</div><div class="opts">${q.opts.map((o, y) => `<button type="button" class="opt" data-o="${y}"><span>${esc(o.t)}</span></button>`).join('')}</div><div class="fm-v" aria-live="polite"></div></div>`).join('')}
+    <div class="fm-end" aria-live="polite"></div>
+    ${(e.z || []).length ? `<div class="level-title">Exerciții</div>${e.z.map((z, x) => `<div class="panel"><div class="fm-ask">${x + 1}. ${esc(z[0])}</div><details class="fm-sol"><summary>Rezolvare</summary><p>${esc(z[2])}</p><p><b>Răspuns:</b> ${esc(z[1])}</p></details></div>`).join('')}` : ''}
+    <div class="pager">${pv ? `<a href="#/f/${c}/i/${pv}" data-rep>‹ Înapoi</a>` : ''}<span class="muted">${j + 1} / ${k.l.length}</span>${nx ? `<a href="#/f/${c}/i/${nx}" data-rep>Înainte ›</a>` : ''}</div>`;
+  math(view); tpReplaceLinks();
+  view.querySelector('[data-st]').onclick = ev => fmStar(ev.currentTarget, i);
+  let score = 0, ans = 0;
+  view.querySelectorAll('.fm-qz').forEach(p => { const q = Q[p.dataset.q]; let done = false;
+    p.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      if (done) return; done = true; ans++;
+      const ok = q.opts[b.dataset.o].ok; if (ok) score++; else b.classList.add('bad');
+      p.querySelectorAll('.opt').forEach(x => x.classList.toggle('ok', q.opts[x.dataset.o].ok));
+      const v = p.querySelector('.fm-v'); v.innerHTML = `<div class="verdict ${ok ? 'ok' : 'bad'}">${ok ? 'Corect!' : 'Greșit.'}</div><p>${esc(q.why)}</p>`; math(v);
+      if (ans === Q.length) {
+        fm.done[i] = Math.max(score, fm.done[i] || 0); fmSave();
+        view.querySelector('.fm-end').innerHTML = `<div class="panel"><div class="score">${score} / ${Q.length}</div><p class="score-sub">răspunsuri corecte</p><button type="button" class="start" id="fmAg">Încă o dată</button></div>`;
+        document.getElementById('fmAg').onclick = () => { fmLesson(c, i); view.querySelector('.fm-qz').scrollIntoView({block: 'center'}); };
+      }
+    }); });
+}
+function fmRoute(h) {
+  if (!Object.keys(FM).length) return home();
+  if (!FM[h[1]]) return fmClasses();
+  if (h[2] === 'f') return fmFormulas(h[1], h[3]);
+  if (h[2] === 'i') return h[3] ? fmLesson(h[1], h[3]) : fmLessons(h[1]);
+  fmClass(h[1]);
+}
 /* CURIO:START — secțiunea „Știați că / Curiozități / Descoperă”; sursa comună: C:\claude.web\curio_component.js
    (se copiază în aplicații cu python C:\claude.web\curio_sync.py). Datele: esense-apps/curiozitati/<app>.json, din Catalog_curiozitati.xlsx.
    Tot ce vine de pe GitHub se afișează escapat; linkurile sunt acceptate doar https. */
@@ -1253,6 +1399,7 @@ function route() {
   if (h[0] === 'adm' && h[1]) return session(decodeURIComponent(h[1]));
   if (h[0] === 'as') return sessions(h[1]);
   if (h[0] === 'tp') return tpRoute(h);
+  if (h[0] === 'f') return fmRoute(h);
   home();
 }
 document.querySelectorAll('#bnav [data-go]').forEach(b => b.onclick = () => {
