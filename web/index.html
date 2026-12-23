@@ -345,7 +345,7 @@
       <li>Apasă pe o variantă ca să vezi dacă e corectă; „Rezolvare” arată pașii.</li>
       <li><b>Test</b>: probleme alese la întâmplare, din toate materiile sau dintr-un capitol, cu scor și revizuire.</li>
       <li><b>Tabel periodic interactiv</b>: fișa fiecărui element, exerciții, masă molară, comparații și variația proprietăților.</li>
-      <li><b>Formule matematice</b>: formulele pe clase și lecții cu exemple pentru înțelegere și aprofundare (clasele V–XII); întrebările de verificare sunt la clasele V–VIII. Au caracter orientativ și nu înlocuiesc manualul.</li>
+      <li><b>Formule matematice</b>: formulele pe clase și lecții cu exemple pentru înțelegere și aprofundare și întrebări de verificare (clasele V–XII). Au caracter orientativ și nu înlocuiesc manualul.</li>
       <li>★ adaugă o problemă la Favorite.</li>
       <li><b>Funcționează fără internet (offline)</b>: toate problemele și rezolvările sunt în aplicație. Internetul e folosit doar pentru actualizări de conținut, descărcate automat când ești conectat.</li>
     </ul>
@@ -1138,7 +1138,7 @@ const fmTint = () => { setNav('home'); tintView('mate'); };
 const fmNorm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const fmRule = e => e.f ? e.f.map(x => `<div class="fm-f">$$${esc(x)}$$</div>`).join('') : e.r.map(x => `<div class="fm-r">${esc(x)}</div>`).join('');
 const fmAd = e => e.ad ? '<span class="lvl">aprofundare</span>' : '';
-const fmL = e => e.q || e.w;   // are lecție (explicație), nu doar formulă; la liceu lecțiile nu au întrebări
+const fmL = e => e.q || e.w;   // are lecție (explicație), nu doar formulă; lecțiile pot fi și fără întrebări
 const fmIds = c => Object.keys(FM[c].lec).filter(i => fmL(FM[c].lec[i]));   // lecțiile explicate; restul sunt doar formule
 const fmCaps = c => FM[c].cap.map(k => ({n: k.n, l: k.l.filter(i => fmL(FM[c].lec[i]))})).filter(k => k.l.length);
 const fmPl = (n, w) => n + (n % 100 > 19 || (n && n % 100 === 0) ? ' de ' : ' ') + w;
