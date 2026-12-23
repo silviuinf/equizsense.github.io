@@ -231,7 +231,7 @@
   .fm-card .ph{margin-bottom:4px;} .fm-card .ph b{font-size:1rem; line-height:1.3;} .fm-card.fm-hit{outline:2px solid var(--sc);}
   .fm-f{margin:4px 0; font-size:1.05rem; overflow-x:auto; overflow-y:hidden;} .fm-f .katex-display{margin:6px 0;}
   .fm-r{background:var(--sb); color:var(--sc); border-radius:10px; padding:10px 12px; margin:6px 0; font-weight:600; line-height:1.45;}
-  .fm-card p, .fm-main p{margin:6px 0 0; font-size:0.9rem; line-height:1.6;} .fm-card p:not(.fm-x) > span:first-child, .fm-main p span:first-child{color:var(--muted);}
+  .fm-card p, .fm-main p{margin:6px 0 0; font-size:0.9rem; line-height:1.6;} .fm-card p > span:first-child, .fm-main p span:first-child{color:var(--muted);}
   .fm-more{display:inline-block; padding:10px 0 2px; font-weight:700; font-size:0.9rem; color:var(--sc); text-decoration:none;}
   .fm-h{align-items:flex-start; margin-bottom:0;} .fm-h .hello{flex:1;}
   .fm-b p{margin:0; line-height:1.65;} .fm-b ol, .fm-b ul{margin:0; padding-left:20px; line-height:1.65;} .fm-b li{margin:0 0 4px;}
@@ -345,7 +345,7 @@
       <li>Apasă pe o variantă ca să vezi dacă e corectă; „Rezolvare” arată pașii.</li>
       <li><b>Test</b>: probleme alese la întâmplare, din toate materiile sau dintr-un capitol, cu scor și revizuire.</li>
       <li><b>Tabel periodic interactiv</b>: fișa fiecărui element, exerciții, masă molară, comparații și variația proprietăților.</li>
-      <li><b>Formule matematice</b>: formulele pe clase și lecții cu exemple pentru înțelegere și aprofundare (clasele V–VIII) și formulele de liceu (clasele IX–XII). Au caracter orientativ și nu înlocuiesc manualul.</li>
+      <li><b>Formule matematice</b>: formulele pe clase și lecții cu exemple pentru înțelegere și aprofundare (clasele V–XII); întrebările de verificare sunt la clasele V–VIII. Au caracter orientativ și nu înlocuiesc manualul.</li>
       <li>★ adaugă o problemă la Favorite.</li>
       <li><b>Funcționează fără internet (offline)</b>: toate problemele și rezolvările sunt în aplicație. Internetul e folosit doar pentru actualizări de conținut, descărcate automat când ești conectat.</li>
     </ul>
@@ -1137,9 +1137,10 @@ const fmUi = {y: {}, cap: '', q: '', fav: false};
 const fmTint = () => { setNav('home'); tintView('mate'); };
 const fmNorm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const fmRule = e => e.f ? e.f.map(x => `<div class="fm-f">$$${esc(x)}$$</div>`).join('') : e.r.map(x => `<div class="fm-r">${esc(x)}</div>`).join('');
-const fmAd = e => e.ad || e.m ? `<span class="lvl">${e.m || 'aprofundare'}</span>` : '';
-const fmIds = c => Object.keys(FM[c].lec).filter(i => FM[c].lec[i].q);   // lecțiile explicate; restul sunt doar formule
-const fmCaps = c => FM[c].cap.map(k => ({n: k.n, l: k.l.filter(i => FM[c].lec[i].q)})).filter(k => k.l.length);
+const fmAd = e => e.ad ? '<span class="lvl">aprofundare</span>' : '';
+const fmL = e => e.q || e.w;   // are lecție (explicație), nu doar formulă; la liceu lecțiile nu au întrebări
+const fmIds = c => Object.keys(FM[c].lec).filter(i => fmL(FM[c].lec[i]));   // lecțiile explicate; restul sunt doar formule
+const fmCaps = c => FM[c].cap.map(k => ({n: k.n, l: k.l.filter(i => fmL(FM[c].lec[i]))})).filter(k => k.l.length);
 const fmPl = (n, w) => n + (n % 100 > 19 || (n && n % 100 === 0) ? ' de ' : ' ') + w;
 function fmClasses() {
   fmTint();
@@ -1151,10 +1152,10 @@ function fmClasses() {
 }
 function fmClass(c) {
   fmTint(); fmUi.y = {}; fmUi.cap = ''; fmUi.q = ''; fmUi.fav = false;
-  const n = fmIds(c).length, d = fmIds(c).filter(i => i in fm.done).length;
+  const n = fmIds(c).length, q = fmIds(c).some(i => FM[c].lec[i].q), d = fmIds(c).filter(i => i in fm.done).length;
   view.innerHTML = `${back('#/f', 'Formule matematice')}<div class="hello">Clasa a ${FM[c].n}-a</div><div class="hello-sub">Matematică · ${FM[c].cap.length} capitole</div>
     <div class="list"><div class="item tint" style="${FMC}" data-href="#/f/${c}/f"><span class="code fm-ic">a²</span><span class="name"><b>Formule</b><small>Formulele și regulile, pe scurt, pentru recapitulare</small></span><span class="chev">›</span></div>
-    ${!n ? '<div class="item fm-off"><span class="code fm-ic">?</span><span class="name"><b>Înțelegere</b><small>în pregătire</small></span></div>' : `<div class="item tint" style="${FMC}" data-href="#/f/${c}/i"><span class="code fm-ic">?</span><span class="name"><b>Înțelegere</b><small>Lecții explicate, cu exemple pentru înțelegere și aprofundare · ${d} din ${n} verificate</small></span><span class="chev">›</span></div>`}</div>`;
+    ${!n ? '<div class="item fm-off"><span class="code fm-ic">?</span><span class="name"><b>Înțelegere</b><small>în pregătire</small></span></div>' : `<div class="item tint" style="${FMC}" data-href="#/f/${c}/i"><span class="code fm-ic">?</span><span class="name"><b>Înțelegere</b><small>Lecții explicate, cu exemple pentru înțelegere și aprofundare${q ? ` · ${d} din ${n} verificate` : ''}</small></span><span class="chev">›</span></div>`}</div>`;
   links();
 }
 function fmStar(b, i) {
@@ -1167,7 +1168,7 @@ function fmFormulas(c, go) {
   fmTint();
   const C = FM[c];
   if (go && C.lec[go]) { fmUi.cap = ''; fmUi.q = ''; fmUi.fav = false; }
-  view.innerHTML = `${back('#/f/' + c, 'Clasa a ' + C.n + '-a')}<div class="hello">Formule</div><div class="hello-sub">Clasa a ${C.n}-a · ${fmIds(c).length ? 'atinge „Înțelege” pentru explicații și exemple.' : 'împărțirea pe clase este orientativă: programele de liceu se schimbă, iar unele formule țin de profil.'}</div>
+  view.innerHTML = `${back('#/f/' + c, 'Clasa a ' + C.n + '-a')}<div class="hello">Formule</div><div class="hello-sub">Clasa a ${C.n}-a · atinge „Înțelege” pentru explicații și exemple.${c > 8 ? ' Formulele sunt comune, fără împărțire pe profiluri.' : ''}</div>
     <input id="fmQ" class="tp-in fm-q" type="search" autocomplete="off" placeholder="${c > 8 ? 'Caută: logaritm, derivată, sinus' : 'Caută: fracții, arie, procent'}" aria-label="Caută o formulă" value="${esc(fmUi.q)}">
     <div class="tp-row"><select id="fmC" aria-label="Capitolul"><option value="">Toate capitolele</option>${C.cap.map((k, n) => `<option value="${n}" ${fmUi.cap === String(n) ? 'selected' : ''}>${esc(k.n)}</option>`).join('')}</select>
       <button type="button" id="fmS" class="fm-fav ${fmUi.fav ? 'on' : ''}" aria-pressed="${fmUi.fav}">★ Favorite</button></div><div id="fmL"></div>`;
@@ -1179,8 +1180,8 @@ function fmFormulas(c, go) {
       const l = k.l.filter(i => (!fmUi.fav || fm.star.includes(i)) && w.every(x => fmNorm(k.n + ' ' + C.lec[i].t + ' ' + (C.lec[i].r || []).join(' ')).includes(x)));
       return l.length ? `<div class="level-title fm-cap">${esc(k.n)}</div>${l.map(i => { const e = C.lec[i];
         return `<div class="prob fm-card" id="f${i}" style="${FMC}"><div class="ph"><b>${esc(e.t)}</b>${fmAd(e)}<span class="sp"></span>${fmStarBtn(i)}</div>${fmRule(e)}
-          ${!e.q && e.x ? `<p class="fm-x">${esc(e.x)}</p>` : ''}${e.c ? `<p><span>Condiții:</span> ${esc(e.c)}</p>` : ''}${e.f && e.s ? `<p><span>Unde:</span> ${esc(e.s)}</p>` : ''}<p><span>Exemplu:</span> ${esc(e.e)}</p>
-          ${e.q ? `<a class="fm-more" href="#/f/${c}/i/${i}">Înțelege ›</a>` : ''}</div>`; }).join('')}` : '';
+          ${e.c ? `<p><span>Condiții:</span> ${esc(e.c)}</p>` : ''}${e.f && e.s ? `<p><span>Unde:</span> ${esc(e.s)}</p>` : ''}<p><span>Exemplu:</span> ${esc(e.e)}</p>
+          ${fmL(e) ? `<a class="fm-more" href="#/f/${c}/i/${i}">Înțelege ›</a>` : ''}</div>`; }).join('')}` : '';
     }).join('');
     L.innerHTML = html || `<p class="muted">${fmUi.fav && !fm.star.length ? 'Nu ai încă formule favorite. Atinge ☆ la o formulă ca s-o adaugi.' : 'Nicio formulă găsită.'}</p>`;
     math(L);
@@ -1201,7 +1202,7 @@ function fmLessons(c) {
   const C = FM[c];
   view.innerHTML = `${back('#/f/' + c, 'Clasa a ' + C.n + '-a')}<div class="hello">Înțelegere</div><div class="hello-sub">Clasa a ${C.n}-a · exemple pentru înțelegere și aprofundare</div>
     ${fmCaps(c).map((k, n) => { const d = k.l.filter(i => i in fm.done).length;
-      return `<details class="fm-det" data-n="${n}" ${fmUi.open === c + '.' + n ? 'open' : ''}><summary><span>${esc(k.n)}<small>${k.l.length} lecții${d ? ` · ${d} verificate` : ''}</small></span></summary>
+      return `<details class="fm-det" data-n="${n}" ${fmUi.open === c + '.' + n ? 'open' : ''}><summary><span>${esc(k.n)}<small>${fmPl(k.l.length, k.l.length === 1 ? 'lecție' : 'lecții')}${d ? ` · ${d} verificate` : ''}</small></span></summary>
       <div class="list">${k.l.map(i => `<div class="item" style="${FMC}" data-href="#/f/${c}/i/${i}"><span class="name">${esc(C.lec[i].t)}${C.lec[i].ad ? '<small>aprofundare</small>' : ''}</span>${i in fm.done ? `<span class="fm-sc ${fm.done[i] === 3 ? 'ok' : ''}">${fm.done[i]}/3</span>` : ''}<span class="chev">›</span></div>`).join('')}</div></details>`; }).join('')}`;
   links();
   view.querySelectorAll('.fm-det').forEach(d => d.ontoggle = () => { if (d.open) fmUi.open = c + '.' + d.dataset.n; else if (fmUi.open === c + '.' + d.dataset.n) fmUi.open = ''; });
@@ -1210,18 +1211,18 @@ function fmLessons(c) {
 }
 function fmLesson(c, i) {
   const C = FM[c], e = C.lec[i];
-  if (!e || !e.q) return fmLessons(c);
+  if (!e || !fmL(e)) return fmLessons(c);
   fmTint();
   const K = fmCaps(c), n = K.findIndex(k => k.l.includes(i)), k = K[n], j = k.l.indexOf(i), pv = k.l[j - 1], nx = k.l[j + 1];
   fmUi.open = c + '.' + n;
-  const box = (t, s) => s ? `<div class="panel fm-b"><h3>${t}</h3>${Array.isArray(s) ? (t === 'Pașii' ? `<ol>${s.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : `<ul>${s.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`) : `<p>${esc(s)}</p>`}</div>` : '';
-  const Q = e.q.map(q => ({ask: q[0], opts: tpMixed(q[1].map((t, x) => ({t, ok: x === q[2]}))), why: q[3]}));   // variantele se amestecă la fiecare deschidere
+  const box = (t, s) => s ? `<div class="panel fm-b"><h3>${t}</h3>${Array.isArray(s) ? (t === 'Pașii' || t === 'Exemplu rezolvat pas cu pas' ? `<ol>${s.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : `<ul>${s.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`) : `<p>${esc(s)}</p>`}</div>` : '';
+  const Q = (e.q || []).map(q => ({ask: q[0], opts: tpMixed(q[1].map((t, x) => ({t, ok: x === q[2]}))), why: q[3]}));   // variantele se amestecă la fiecare deschidere
   view.innerHTML = `${back('#/f/' + c + '/i', 'Înțelegere')}<div class="ph fm-h"><div class="hello">${esc(e.t)}</div>${fmStarBtn(i)}</div>
     <div class="hello-sub">${esc(k.n)} · clasa a ${C.n}-a ${fmAd(e)}</div>
     <div class="panel fm-main" style="${FMC}">${fmRule(e)}${e.c ? `<p><span>Condiții:</span> ${esc(e.c)}</p>` : ''}<a class="fm-more" href="#/f/${c}/f/${i}">Vezi în Formule ›</a></div>
-    ${box('Explicație', e.x)}${box('De ce funcționează', e.w)}${box('Ce înseamnă simbolurile', e.s)}${box('Când se folosește', e.k)}${box('Pașii', e.p)}
-    ${box('Exemplu rezolvat', e.e)}${box('Exemplu povestit', e.o)}${box('Greșeli frecvente', e.g)}${box('Unde întâlnești', e.a)}
-    <div class="level-title">Verifică-te</div>
+    ${box('Explicație', e.x)}${box('De ce funcționează', e.w)}${box('Ce înseamnă simbolurile', e.s)}${box('Când se folosește', e.k)}${box('Cum o recunoști', e.h)}${box('Pașii', e.p)}
+    ${e.d ? (e.d.length > 1 ? box('Exemplu rezolvat pas cu pas', e.d) : box('Exemplu rezolvat', e.d[0])) + (e.n ? box('Alt exemplu', e.e) : '') : box('Exemplu rezolvat', e.e)}${box('Exemplu povestit', e.o)}${box('Greșeli frecvente', e.g)}${box('Unde întâlnești', e.a)}
+    ${Q.length ? '<div class="level-title">Verifică-te</div>' : ''}
     ${Q.map((q, x) => `<div class="panel fm-qz" data-q="${x}"><div class="fm-ask">${x + 1}. ${esc(q.ask)}</div><div class="opts">${q.opts.map((o, y) => `<button type="button" class="opt" data-o="${y}"><span>${esc(o.t)}</span></button>`).join('')}</div><div class="fm-v" aria-live="polite"></div></div>`).join('')}
     <div class="fm-end" aria-live="polite"></div>
     ${(e.z || []).length ? `<div class="level-title">Exerciții</div>${e.z.map((z, x) => `<div class="panel"><div class="fm-ask">${x + 1}. ${esc(z[0])}</div><details class="fm-sol"><summary>Rezolvare</summary><p>${esc(z[2])}</p><p><b>Răspuns:</b> ${esc(z[1])}</p></details></div>`).join('')}` : ''}
