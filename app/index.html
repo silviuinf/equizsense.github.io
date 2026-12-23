@@ -231,7 +231,7 @@
   .fm-card .ph{margin-bottom:4px;} .fm-card .ph b{font-size:1rem; line-height:1.3;} .fm-card.fm-hit{outline:2px solid var(--sc);}
   .fm-f{margin:4px 0; font-size:1.05rem; overflow-x:auto; overflow-y:hidden;} .fm-f .katex-display{margin:6px 0;}
   .fm-r{background:var(--sb); color:var(--sc); border-radius:10px; padding:10px 12px; margin:6px 0; font-weight:600; line-height:1.45;}
-  .fm-card p, .fm-main p{margin:6px 0 0; font-size:0.9rem; line-height:1.6;} .fm-card p span:first-child, .fm-main p span:first-child{color:var(--muted);}
+  .fm-card p, .fm-main p{margin:6px 0 0; font-size:0.9rem; line-height:1.6;} .fm-card p:not(.fm-x) > span:first-child, .fm-main p span:first-child{color:var(--muted);}
   .fm-more{display:inline-block; padding:10px 0 2px; font-weight:700; font-size:0.9rem; color:var(--sc); text-decoration:none;}
   .fm-h{align-items:flex-start; margin-bottom:0;} .fm-h .hello{flex:1;}
   .fm-b p{margin:0; line-height:1.65;} .fm-b ol, .fm-b ul{margin:0; padding-left:20px; line-height:1.65;} .fm-b li{margin:0 0 4px;}
@@ -313,7 +313,7 @@
 
 <main id="view"><p class="muted" style="text-align:center;padding:40px 0">Se încarcă…</p></main>
 
-<footer><div id="appFooter">eQuizSense @ 2026.v1.0.12</div></footer>
+<footer><div id="appFooter">eQuizSense @ 2026.v1.0.13</div></footer>
 
 <nav id="bnav">
   <button type="button" data-go="home"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></span><span>Acasă</span></button>
@@ -345,7 +345,7 @@
       <li>Apasă pe o variantă ca să vezi dacă e corectă; „Rezolvare” arată pașii.</li>
       <li><b>Test</b>: probleme alese la întâmplare, din toate materiile sau dintr-un capitol, cu scor și revizuire.</li>
       <li><b>Tabel periodic interactiv</b>: fișa fiecărui element, exerciții, masă molară, comparații și variația proprietăților.</li>
-      <li><b>Formule matematice</b>: formulele pe clase și lecții cu exemple pentru înțelegere și aprofundare (clasele V–VIII). Au caracter orientativ și nu înlocuiesc manualul.</li>
+      <li><b>Formule matematice</b>: formulele pe clase și lecții cu exemple pentru înțelegere și aprofundare (clasele V–VIII) și formulele de liceu (clasele IX–XII). Au caracter orientativ și nu înlocuiesc manualul.</li>
       <li>★ adaugă o problemă la Favorite.</li>
       <li><b>Funcționează fără internet (offline)</b>: toate problemele și rezolvările sunt în aplicație. Internetul e folosit doar pentru actualizări de conținut, descărcate automat când ești conectat.</li>
     </ul>
@@ -1137,7 +1137,7 @@ const fmUi = {y: {}, cap: '', q: '', fav: false};
 const fmTint = () => { setNav('home'); tintView('mate'); };
 const fmNorm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const fmRule = e => e.f ? e.f.map(x => `<div class="fm-f">$$${esc(x)}$$</div>`).join('') : e.r.map(x => `<div class="fm-r">${esc(x)}</div>`).join('');
-const fmAd = e => e.ad ? '<span class="lvl">aprofundare</span>' : '';
+const fmAd = e => e.ad || e.m ? `<span class="lvl">${e.m || 'aprofundare'}</span>` : '';
 const fmIds = c => Object.keys(FM[c].lec).filter(i => FM[c].lec[i].q);   // lecțiile explicate; restul sunt doar formule
 const fmCaps = c => FM[c].cap.map(k => ({n: k.n, l: k.l.filter(i => FM[c].lec[i].q)})).filter(k => k.l.length);
 const fmPl = (n, w) => n + (n % 100 > 19 || (n && n % 100 === 0) ? ' de ' : ' ') + w;
@@ -1145,7 +1145,7 @@ function fmClasses() {
   fmTint();
   view.innerHTML = `${back('#/', 'Acasă')}<div class="hello">Formule matematice</div><div class="hello-sub">Alege clasa.</div>
     <div class="list">${Object.entries(FM_ROM).map(([c, r]) => FM[c]
-      ? `<div class="item tint" style="${FMC}" data-href="#/f/${c}"><span class="code">${r}</span><span class="name">Clasa a ${r}-a<small>${fmPl(Object.keys(FM[c].lec).length, 'formule și reguli')} · ${fmPl(fmIds(c).length, 'lecții')}</small></span><span class="chev">›</span></div>`
+      ? `<div class="item tint" style="${FMC}" data-href="#/f/${c}"><span class="code">${r}</span><span class="name">Clasa a ${r}-a<small>${fmPl(Object.keys(FM[c].lec).length, 'formule și reguli')}${fmIds(c).length ? ' · ' + fmPl(fmIds(c).length, 'lecții') : ''}</small></span><span class="chev">›</span></div>`
       : `<div class="item fm-off"><span class="code">${r}</span><span class="name">Clasa a ${r}-a<small>în pregătire</small></span></div>`).join('')}</div>`;
   links();
 }
@@ -1154,7 +1154,7 @@ function fmClass(c) {
   const n = fmIds(c).length, d = fmIds(c).filter(i => i in fm.done).length;
   view.innerHTML = `${back('#/f', 'Formule matematice')}<div class="hello">Clasa a ${FM[c].n}-a</div><div class="hello-sub">Matematică · ${FM[c].cap.length} capitole</div>
     <div class="list"><div class="item tint" style="${FMC}" data-href="#/f/${c}/f"><span class="code fm-ic">a²</span><span class="name"><b>Formule</b><small>Formulele și regulile, pe scurt, pentru recapitulare</small></span><span class="chev">›</span></div>
-    <div class="item tint" style="${FMC}" data-href="#/f/${c}/i"><span class="code fm-ic">?</span><span class="name"><b>Înțelegere</b><small>Lecții explicate, cu exemple pentru înțelegere și aprofundare · ${d} din ${n} verificate</small></span><span class="chev">›</span></div></div>`;
+    ${!n ? '<div class="item fm-off"><span class="code fm-ic">?</span><span class="name"><b>Înțelegere</b><small>în pregătire</small></span></div>' : `<div class="item tint" style="${FMC}" data-href="#/f/${c}/i"><span class="code fm-ic">?</span><span class="name"><b>Înțelegere</b><small>Lecții explicate, cu exemple pentru înțelegere și aprofundare · ${d} din ${n} verificate</small></span><span class="chev">›</span></div>`}</div>`;
   links();
 }
 function fmStar(b, i) {
@@ -1167,8 +1167,8 @@ function fmFormulas(c, go) {
   fmTint();
   const C = FM[c];
   if (go && C.lec[go]) { fmUi.cap = ''; fmUi.q = ''; fmUi.fav = false; }
-  view.innerHTML = `${back('#/f/' + c, 'Clasa a ' + C.n + '-a')}<div class="hello">Formule</div><div class="hello-sub">Clasa a ${C.n}-a · atinge „Înțelege” pentru explicații și exemple.</div>
-    <input id="fmQ" class="tp-in fm-q" type="search" autocomplete="off" placeholder="Caută: fracții, arie, procent" aria-label="Caută o formulă" value="${esc(fmUi.q)}">
+  view.innerHTML = `${back('#/f/' + c, 'Clasa a ' + C.n + '-a')}<div class="hello">Formule</div><div class="hello-sub">Clasa a ${C.n}-a · ${fmIds(c).length ? 'atinge „Înțelege” pentru explicații și exemple.' : 'împărțirea pe clase este orientativă: programele de liceu se schimbă, iar unele formule țin de profil.'}</div>
+    <input id="fmQ" class="tp-in fm-q" type="search" autocomplete="off" placeholder="${c > 8 ? 'Caută: logaritm, derivată, sinus' : 'Caută: fracții, arie, procent'}" aria-label="Caută o formulă" value="${esc(fmUi.q)}">
     <div class="tp-row"><select id="fmC" aria-label="Capitolul"><option value="">Toate capitolele</option>${C.cap.map((k, n) => `<option value="${n}" ${fmUi.cap === String(n) ? 'selected' : ''}>${esc(k.n)}</option>`).join('')}</select>
       <button type="button" id="fmS" class="fm-fav ${fmUi.fav ? 'on' : ''}" aria-pressed="${fmUi.fav}">★ Favorite</button></div><div id="fmL"></div>`;
   const L = document.getElementById('fmL');
@@ -1179,7 +1179,7 @@ function fmFormulas(c, go) {
       const l = k.l.filter(i => (!fmUi.fav || fm.star.includes(i)) && w.every(x => fmNorm(k.n + ' ' + C.lec[i].t + ' ' + (C.lec[i].r || []).join(' ')).includes(x)));
       return l.length ? `<div class="level-title fm-cap">${esc(k.n)}</div>${l.map(i => { const e = C.lec[i];
         return `<div class="prob fm-card" id="f${i}" style="${FMC}"><div class="ph"><b>${esc(e.t)}</b>${fmAd(e)}<span class="sp"></span>${fmStarBtn(i)}</div>${fmRule(e)}
-          ${e.c ? `<p><span>Condiții:</span> ${esc(e.c)}</p>` : ''}${e.f && e.s ? `<p><span>Unde:</span> ${esc(e.s)}</p>` : ''}<p><span>Exemplu:</span> ${esc(e.e)}</p>
+          ${!e.q && e.x ? `<p class="fm-x">${esc(e.x)}</p>` : ''}${e.c ? `<p><span>Condiții:</span> ${esc(e.c)}</p>` : ''}${e.f && e.s ? `<p><span>Unde:</span> ${esc(e.s)}</p>` : ''}<p><span>Exemplu:</span> ${esc(e.e)}</p>
           ${e.q ? `<a class="fm-more" href="#/f/${c}/i/${i}">Înțelege ›</a>` : ''}</div>`; }).join('')}` : '';
     }).join('');
     L.innerHTML = html || `<p class="muted">${fmUi.fav && !fm.star.length ? 'Nu ai încă formule favorite. Atinge ☆ la o formulă ca s-o adaugi.' : 'Nicio formulă găsită.'}</p>`;
@@ -1246,7 +1246,7 @@ function fmRoute(h) {
   if (!Object.keys(FM).length) return home();
   if (!FM[h[1]]) return fmClasses();
   if (h[2] === 'f') return fmFormulas(h[1], h[3]);
-  if (h[2] === 'i') return h[3] ? fmLesson(h[1], h[3]) : fmLessons(h[1]);
+  if (h[2] === 'i' && fmIds(h[1]).length) return h[3] ? fmLesson(h[1], h[3]) : fmLessons(h[1]);
   fmClass(h[1]);
 }
 /* CURIO:START — secțiunea „Știați că / Curiozități / Descoperă”; sursa comună: C:\claude.web\curio_component.js
