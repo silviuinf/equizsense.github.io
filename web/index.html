@@ -16,6 +16,7 @@
 <script defer src="lib/katex/contrib/mhchem.min.js"></script>
 <script defer src="lib/katex/contrib/auto-render.min.js"></script>
 <script>window.CULEGERE_VERSION = "20261120083235";</script>
+<script src="elemente.js"></script>
 <style>
   :root{
     --bg:#f4f6f8; --panel:#ffffff; --text:#1c2530; --muted:#6b7684;
@@ -25,7 +26,7 @@
     --err:#a13d2a; --err-bg:#fdecea;
     --mate:#0d5aa7; --mate-bg:#dbeaf8; --fiz:#6a1b9a; --fiz-bg:#ede3f7; --chim:#1b6b2a; --chim-bg:#cfe9cf; --bio:#00796b; --bio-bg:#d4f1ee;
     --rez:#ad1467; --rez-bg:#fbe0ec;
-    --jur:#8a6d3a; --jur-bg:#f1e9d8;
+    --jur:#8a6d3a; --jur-bg:#f1e9d8; --tp:#3949ab; --tp-bg:#e3e7fb;
     --star:#b07800; --star-bg:#fdf1de; --test:#c62828; --test-bg:#fde2e4;
     --sec-a-bg:#1e3a5f;
   }
@@ -37,7 +38,7 @@
     --err:#f08a76; --err-bg:#3a1c1c;
     --mate:#7ab8ff; --mate-bg:#15304a; --fiz:#cf9cf0; --fiz-bg:#2e1d3d; --chim:#7fd38a; --chim-bg:#16301a; --bio:#6fd6c9; --bio-bg:#133330;
     --rez:#ff8fc4; --rez-bg:#3a1830;
-    --jur:#e0b94e; --jur-bg:#3a2f12;
+    --jur:#e0b94e; --jur-bg:#3a2f12; --tp:#a9b6ff; --tp-bg:#232a52;
     --star:#ffcc55; --star-bg:#3a2f12; --test:#ff8a8a; --test-bg:#3a1c1f;
     --sec-a-bg:#0d1b2e;
   } }
@@ -49,7 +50,7 @@
     --err:#f08a76; --err-bg:#3a1c1c;
     --mate:#7ab8ff; --mate-bg:#15304a; --fiz:#cf9cf0; --fiz-bg:#2e1d3d; --chim:#7fd38a; --chim-bg:#16301a; --bio:#6fd6c9; --bio-bg:#133330;
     --rez:#ff8fc4; --rez-bg:#3a1830;
-    --jur:#e0b94e; --jur-bg:#3a2f12;
+    --jur:#e0b94e; --jur-bg:#3a2f12; --tp:#a9b6ff; --tp-bg:#232a52;
     --star:#ffcc55; --star-bg:#3a2f12; --test:#ff8a8a; --test-bg:#3a1c1f;
     --sec-a-bg:#0d1b2e;
   }
@@ -222,6 +223,57 @@
   :root[data-theme="dark"] .start, :root[data-theme="dark"] #bnav .fab .pill{background:#c62828 !important; color:#fff !important;}
   :root[data-theme="dark"] .qa button, :root[data-theme="dark"] .qa button b, :root[data-theme="dark"] .qa button small, :root[data-theme="dark"] .item.adm .name, :root[data-theme="dark"] .seg button, :root[data-theme="dark"] .seg button.on, :root[data-theme="dark"] .chip, :root[data-theme="dark"] .chip.on, :root[data-theme="dark"] .opt, :root[data-theme="dark"] .opt .l, :root[data-theme="dark"] .acts button, :root[data-theme="dark"] #bnav button, :root[data-theme="dark"] #bnav button.on, :root[data-theme="dark"] .view-back, :root[data-theme="dark"] .pager a, :root[data-theme="dark"] .h-title button{color:#fff !important;}
   :root[data-theme="dark"] .view-back{background:var(--vb,#3b2614);}
+  /* TABEL PERIODIC (datele: elemente.js, generat de tabel-periodic/build_elemente.py) */
+  .tp-tools{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:0 0 12px;}
+  .tp-tools a{display:flex; align-items:center; justify-content:center; text-align:center; min-height:44px; padding:6px 8px; border-radius:12px; background:var(--tp-bg); color:var(--tp); font-size:0.88rem; font-weight:700; text-decoration:none;}
+  .tp-row{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; margin:0 0 10px;}
+  .tp-in{width:100%; box-sizing:border-box; padding:10px 14px; border-radius:12px; border:1px solid var(--border); font:inherit; font-size:1rem; background:var(--panel); color:var(--text);}
+  .tp-in:focus{outline:2px solid var(--tp); outline-offset:-1px;}
+  .tp-row select, .tp-two select{margin:0;}
+  .tp-row button{border-radius:12px; padding:10px 14px; background:var(--panel); border:1px solid var(--border); color:var(--text);}
+  .tp-leg{display:flex; overflow-x:auto; scrollbar-width:none; gap:6px; margin:0 -16px 8px; padding:1px 16px; align-items:center; font-size:0.78rem;}
+  .tp-leg button{flex:none; display:flex; align-items:center; gap:6px; border-radius:999px; padding:6px 11px; font-size:0.78rem; font-weight:600; background:var(--panel); border:1px solid var(--border); color:var(--text);}
+  .tp-leg button.on{border-color:var(--h); box-shadow:inset 0 0 0 1px var(--h);}
+  .tp-leg i{width:11px; height:11px; border-radius:3px; background:var(--h);}
+  .tp-grad{flex:0 1 160px; height:10px; border-radius:999px; background:linear-gradient(90deg,var(--panel),#f08c00); border:1px solid var(--border);}
+  .tp-info{font-size:0.84rem; color:var(--muted); margin:0 2px 10px; line-height:1.4;}
+  .tp-wrap{overflow-x:auto; margin:0 -16px 14px; padding:0 16px 8px 0; -webkit-overflow-scrolling:touch;}
+  .tp-grid{display:grid; grid-template-columns:24px repeat(18,minmax(46px,1fr)); gap:2px; min-width:max-content;}
+  .tp-g{font-size:0.66rem; line-height:1.2; text-align:center; color:var(--muted); font-weight:700; padding:2px 0;}
+  .tp-p{position:sticky; left:0; z-index:2; display:grid; place-items:center; background:var(--bg); color:var(--muted); font-size:0.72rem; font-weight:700;}
+  .tp-c{position:relative; box-sizing:border-box; min-width:0; height:54px; padding:3px 2px 2px; border-radius:6px; border:1px solid var(--h,var(--border)); background:var(--panel); color:var(--text); display:flex; flex-direction:column; align-items:center; justify-content:space-between; overflow:hidden; font-weight:400;}
+  .tp-c[style*="--h"]{background:color-mix(in srgb, var(--h) var(--k,30%), var(--panel));}
+  .tp-c .z{align-self:flex-start; font-size:0.6rem; line-height:1; padding-left:2px;}
+  .tp-c b{font-size:1.02rem; line-height:1;}
+  .tp-c .nm{font-size:0.54rem; line-height:1.15; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:clip;}
+  .tp-c.off{opacity:.18;}
+  .tp-c.hit{outline:3px solid var(--tp); outline-offset:-2px;}
+  .tp-c.ok{background:var(--ok-bg); border:2px solid var(--ok);} .tp-c.bad{background:var(--err-bg); border:2px solid var(--err);}
+  .tp-ph{display:grid; place-items:center; height:54px; border-radius:6px; border:1px dashed var(--border); color:var(--muted); font-size:0.6rem;}
+  .tp-gap{grid-column:1 / -1; height:8px;}
+  .tp-fit{margin:0 -10px 14px; padding:0 0 8px; overflow:hidden;}
+  .tp-fit .tp-grid{grid-template-columns:10px repeat(18,minmax(0,1fr)); gap:1px; min-width:0;}
+  .tp-fit .tp-c, .tp-fit .tp-ph{height:30px; padding:0; justify-content:center; border-radius:4px;}
+  .tp-fit .tp-c .z, .tp-fit .tp-c .nm, .tp-fit .tp-g span{display:none;}
+  .tp-fit .tp-c b{font-size:clamp(0.58rem,2.6vw,0.95rem); font-weight:700;} .tp-fit .tp-ph{font-size:0;} .tp-fit .tp-g, .tp-fit .tp-p{font-size:0.56rem;}
+  .tp-head{display:flex; gap:14px; align-items:center; margin:0 0 14px;}
+  .tp-big{flex:none; box-sizing:border-box; width:104px; height:112px; border-radius:16px; border:2px solid var(--h); background:var(--panel); background:color-mix(in srgb, var(--h) 28%, var(--panel)); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;}
+  .tp-big b{font-size:2.5rem; line-height:1;} .tp-big span{font-size:0.82rem;}
+  .tp-head h2{margin:0 0 4px; font-size:1.5rem; line-height:1.15;} .tp-head p{margin:0; color:var(--muted); font-size:0.9rem;}
+  .tp-dl{width:100%; border-collapse:collapse; font-size:0.93rem;}
+  .tp-dl th, .tp-dl td{padding:9px 4px; border-top:1px solid var(--border); text-align:left; vertical-align:top; line-height:1.4;}
+  .tp-dl tr:first-child th, .tp-dl tr:first-child td{border-top:0;}
+  .tp-dl th{font-weight:500; color:var(--muted); width:44%;} .tp-dl td{font-weight:600; overflow-wrap:anywhere;}
+  .tp-dl thead th{color:var(--text); font-weight:700;} .tp-dl.cmp{table-layout:fixed;} .tp-dl.cmp th:first-child{width:34%;}
+  .tp-dl .num{text-align:right; font-variant-numeric:tabular-nums;}
+  .tp-dl sup, .tp-dl sub, .tp-f sub{line-height:0; font-size:0.72em;}
+  .tp-f{font-size:1.5rem; font-weight:700; text-align:center; margin:4px 0; overflow-wrap:anywhere;}
+  .tp-m{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:10px 0 12px; text-align:center;}
+  .tp-m div{background:var(--tp-bg); border-radius:12px; padding:10px 6px;} .tp-m b{display:block; font-size:1.25rem;} .tp-m small{color:var(--muted);}
+  .tp-two{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 14px;}
+  .tp-ask{font-size:1.15rem; font-weight:700; text-align:center; margin:4px 0 14px; line-height:1.35;} .tp-ask b{font-size:1.5rem;}
+  @media (min-width:900px){ .tp-wrap{margin:0 0 14px; padding:0 0 8px;} .tp-grid{grid-template-columns:20px repeat(18,minmax(0,1fr)); min-width:0;} .tp-leg{flex-wrap:wrap; margin:0 0 10px; padding:0;} #tpFit{display:none;} }
+  #tpT{grid-template-columns:repeat(2,1fr);} #tpS{grid-template-columns:repeat(3,1fr);} #tpN{grid-template-columns:repeat(3,1fr);}
 </style>
 <script>try { var th = localStorage.getItem('equiz.theme'); if (th === 'dark' || th === 'light') document.documentElement.dataset.theme = th; } catch (e) {}</script>
 </head>
@@ -241,7 +293,7 @@
 
 <main id="view"><p class="muted" style="text-align:center;padding:40px 0">Se încarcă…</p></main>
 
-<footer><div id="appFooter">eQuizSense @ 2026.v1.0.11</div></footer>
+<footer><div id="appFooter">eQuizSense @ 2026.v1.0.12</div></footer>
 
 <nav id="bnav">
   <button type="button" data-go="home"><span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></span><span>Acasă</span></button>
@@ -262,7 +314,7 @@
       <li>eQuizSense este un instrument gratuit de studiu, creat pentru a-i ajuta pe elevi să se pregătească pentru <b>examenul de admitere la facultate</b>, la matematică, fizică și chimie.</li>
       <li>Problemele au fost culese din culegeri de probleme pentru admitere și din subiectele de admitere la facultăți (inclusiv simulări) și au fost selectate pentru testarea cunoștințelor și pregătirea examenului de admitere la facultate. În aplicație sunt doar organizate pe materii, capitole și subcapitole, iar rezolvările lipsă au fost completate.</li>
       <li>Dezvoltatorul aplicației <b>nu este autorul și nici proprietarul</b> acestor probleme. Toate drepturile asupra enunțurilor, rezolvărilor originale și baremelor aparțin autorilor, editurilor și instituțiilor care le-au publicat.</li>
-      <li>Conținutul este folosit <b>exclusiv în scop educativ și necomercial</b>: aplicația este gratuită, fără reclame și fără achiziții, iar dezvoltatorul nu obține niciun venit din ea.</li>
+      <li>Conținutul este folosit <b>în scop educativ</b>: aplicația este gratuită și fără achiziții. Versiunea Android afișează un banner publicitar Google AdMob, singura sursă de venit a dezvoltatorului din aplicație.</li>
       <li>Aplicația nu înlocuiește manualele, culegerile originale sau programa oficială. Pentru o pregătire completă, consultați materialele oficiale ale Ministerului Educației și ale universităților la care candidați.</li>
       <li>Rezolvările completate și corecturile de barem au fost verificate cu atenție, dar pot conține erori. Ele au caracter orientativ și nu reprezintă baremuri oficiale.</li>
       <li>Dacă sunteți autorul sau deținătorul drepturilor asupra unui conținut și doriți menționarea sursei, corectarea sau eliminarea lui, scrieți la <a href="mailto:silviuinf@yahoo.com">silviuinf@yahoo.com</a>; solicitarea va fi rezolvată cât mai repede.</li>
@@ -272,11 +324,14 @@
       <li>Pe Acasă alege materia, apoi capitolul și subcapitolul, sau caută o problemă după număr (de ex. M1.1.23).</li>
       <li>Apasă pe o variantă ca să vezi dacă e corectă; „Rezolvare” arată pașii.</li>
       <li><b>Test</b>: probleme alese la întâmplare, din toate materiile sau dintr-un capitol, cu scor și revizuire.</li>
+      <li><b>Tabel periodic interactiv</b>: fișa fiecărui element, exerciții, masă molară, comparații și variația proprietăților.</li>
       <li>★ adaugă o problemă la Favorite.</li>
       <li><b>Funcționează fără internet (offline)</b>: toate problemele și rezolvările sunt în aplicație. Internetul e folosit doar pentru actualizări de conținut, descărcate automat când ești conectat.</li>
     </ul>
+    <h3>Sursele tabelului periodic</h3>
+    <p>Masele atomice: IUPAC (CIAAW). Proprietățile: PubChem (National Library of Medicine). Razele covalente: Cordero et al., 2008. Unele valori sunt completate sau corectate, iar cele ale elementelor grele pot fi estimate.</p>
     <h3>Date personale</h3>
-    <p>Aplicația este gratuită. Favoritele și rezultatele testelor rămân doar pe telefon.</p>
+    <p>Aplicația este gratuită. Favoritele și rezultatele testelor rămân doar pe telefon. În versiunea Android, Google AdMob poate prelucra unele date ale dispozitivului pentru reclame, conform alegerii tale; detalii în politica de confidențialitate.</p>
     <h3>Alte aplicații</h3>
     <ul id="otherApps"></ul>
     <p><a class="pill-link" href="https://silviuinf.github.io/equizsense.github.io/privacy.html" target="_blank" rel="noopener">Politica de confidențialitate</a></p>
@@ -419,6 +474,7 @@ const inSubj = id => P.filter(p => p.subj === id);
 const back = (href, label) => `<a class="view-back" href="${href}">${BACK}<span>${esc(label)}</span></a>`;
 const BYNR = new Map(P.map(p => [String(p.nr).toLowerCase(), p]));
 const ICON = {
+  tabel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h4v4h10V4h4v12H3z"/><path d="M3 8h4M17 8h4M3 12h18M7 8v8M12 8v8M17 8v8M7 20h12"/></svg>',
   biologie: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3c0 6 10 6 10 12s-10 6-10 6M17 3c0 6-10 6-10 12s10 6 10 6"/><path d="M8.5 7h7M8.5 17h7M10 12h4"/></svg>',
   mate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h7M7.5 3.5v7M14 5.5l5 5M19 5.5l-5 5M4 17h7M14 15h5M14 19h5"/></svg>',
   fizica: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1.8"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(120 12 12)"/></svg>',
@@ -437,6 +493,7 @@ function home() {
       <input id="q" type="search" autocomplete="off" inputmode="text" placeholder="Numărul problemei: M1.1.23, F2.1.5, C1.4.48"></div>
     <div id="qres"></div>
     <div class="qa-sec a"><div class="qa">${['mate', 'fizica', 'chimie', 'biologie'].map(k => `<button type="button" data-href="#/m/${k}" style="${sc(k)}"><span class="qa-head">${ICON[k]}<b>${SUBJ[k].name}</b></span><small>${D.chapters.filter(c => c.subj === k).length} capitole</small></button>`).join('')}</div></div>
+    ${EL.length ? `<div class="qa-sec"><div class="qa"><button type="button" class="wide" data-href="#/tp" style="${TPC}"><span class="qa-head">${ICON.tabel}<b>Tabel periodic interactiv</b></span><small>Simboluri, proprietăți, elemente</small></button></div></div>` : ''}
     <div class="qa-sec b" style="margin-bottom:20px"><div class="qa">${['rezidentiat', 'magistratura'].map(k => `<button type="button" data-href="#/m/${k}" style="${sc(k)}"><span class="qa-head">${ICON[k]}<b>${SUBJ[k].name}</b></span><small>${D.chapters.filter(c => c.subj === k).length} capitole</small></button>`).join('')}</div></div>
     ${rec.length ? `<div class="h-title"><span>Căutate recent</span><button type="button" id="clrRec">Șterge</button></div>
     <div class="list rec">${rec.map(r => `<div class="item" style="${sc(r.subj in SUBJ ? r.subj : 'mate')}" data-href="${r.href}"><span class="code">${esc(r.code)}</span><span class="name">${esc(r.label)}</span><span class="chev">›</span></div>`).join('')}</div>` : ''}`;
@@ -476,7 +533,7 @@ function subject(id) {
   const sess = [...SESS.values()].filter(l => l[0].subj === id);
   view.innerHTML = `${back('#/', 'Acasă')}<div class="hello">${SUBJ[id].name}</div>
     <div class="hello-sub">${chs.length} capitole · ${inSubj(id).length} probleme</div>
-    <div class="list">${chs.map(c => `<div class="item tint" style="${sc(id)}" data-href="#/c/${esc(c.id)}"><span class="code">${({mate: 'M', fizica: 'F', chimie: 'C', biologie: 'B', rezidentiat: 'R', magistratura: 'J'})[id]}${c.id % 10}</span>
+    <div class="list">${id === 'chimie' && EL.length ? `<div class="item tint" style="${TPC}" data-href="#/tp"><span class="code">Na</span><span class="name">Tabel periodic interactiv<small>Simboluri, proprietăți, elemente</small></span><span class="chev">›</span></div>` : ''}${chs.map(c => `<div class="item tint" style="${sc(id)}" data-href="#/c/${esc(c.id)}"><span class="code">${({mate: 'M', fizica: 'F', chimie: 'C', biologie: 'B', rezidentiat: 'R', magistratura: 'J'})[id]}${c.id % 10}</span>
       <span class="name">${esc(c.name)}<small>${D.sections.filter(s => s.ch === c.id).length} subcapitole · ${inCh(c.id).length} probleme</small></span><span class="chev">›</span></div>`).join('')}
     ${sess.length ? `<div class="item adm" style="${sc(id)}" data-href="#/as/${id}"><span class="name">Subiecte de admitere și simulări<small>${sess.length} sesiuni · ${sess.reduce((n, l) => n + l.length, 0)} probleme</small></span><span class="chev">›</span></div>` : ''}</div>`;
   links();
@@ -756,6 +813,296 @@ function curView(desc) {
   if (desc) CURIO.show(document.getElementById('curio'), 'equizsense', 'descopera', 'ro');
   else CURIO.mount(document.getElementById('curio'), 'equizsense', 'ro', '', ['stiati', 'curiozitati']);
 }
+/* ---------- Tabel periodic interactiv: #/tp, #/tp/e/Na, #/tp/ex, #/tp/masa, #/tp/cmp/Na/Cl ----------
+   Datele: window.ELEMENTE (elemente.js, generat de tabel-periodic/build_elemente.py). */
+const EL = window.ELEMENTE || [], ELS = new Map(EL.map(e => [e.s, e]));
+const TP_SEC = 'C2.1';   // subcapitolul cu probleme legate de tabel
+const TP_CAT = {alc: ['Metale alcaline', '#e53935'], alp: ['Metale alcalino-pământoase', '#fb8c00'], tra: ['Metale tranziționale', '#c9a400'],
+  pos: ['Alte metale', '#607d8b'], met: ['Semimetale', '#00897b'], nem: ['Nemetale', '#43a047'], hal: ['Halogeni', '#1e88e5'],
+  rar: ['Gaze rare (nobile)', '#8e24aa'], lan: ['Lantanide', '#d81b60'], act: ['Actinide', '#8d6e63']};
+const TP_BLOC = {s: ['Bloc s', '#e53935'], p: ['Bloc p', '#1e88e5'], d: ['Bloc d', '#c9a400'], f: ['Bloc f', '#8e24aa']};
+const TP_ST = {s: ['Solid', '#8d6e63'], l: ['Lichid', '#1e88e5'], g: ['Gaz', '#e53935'], n: ['Necunoscută', '#9e9e9e']};
+// modurile de colorare: pe clase (cheia din element + legenda) sau pe valoare (gradient + explicația variației)
+const TP_MODE = {
+  c: {t: 'Categorie', cls: TP_CAT}, b: {t: 'Bloc (s, p, d, f)', cls: TP_BLOC}, st: {t: 'Stare la 25 °C', cls: TP_ST},
+  en: {t: 'Electronegativitate', u: '', info: 'Crește în perioadă de la stânga la dreapta și scade în grupă de sus în jos. Cel mai electronegativ element este fluorul.'},
+  ra: {t: 'Raza atomică (covalentă)', u: 'pm', info: 'Scade, în general, în perioadă de la stânga la dreapta și crește în grupă de sus în jos.'},
+  ei: {t: 'Energia de ionizare', u: 'kJ/mol', info: 'Crește, în general, în perioadă de la stânga la dreapta și scade în grupă de sus în jos. Cea mai mare o are heliul.'},
+  mp: {t: 'Punctul de topire', u: '°C', info: 'Dintre metale, cel mai ridicat îl are wolframul, iar cel mai scăzut mercurul.'}};
+const tp = {mode: 'c', cls: '', fit: false, x: 0, y: 0, q: ''};
+const tpNo = v => String(v).replace('.', ',').replace(/^-/, '−');
+const tpNorm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const tpCfg = c => esc(c).replace(/(\d[spdf])(\d+)/g, '$1<sup>$2</sup>');
+const tpHue = e => TP_CAT[e.c][1];
+const tpTint = () => { setNav('home'); view.style.setProperty('--vc', 'var(--tp)'); view.style.setProperty('--vb', 'var(--tp-bg)'); };
+const TPC = '--sc:var(--tp);--sb:var(--tp-bg)';
+function tpShells(e) {   // electronii pe straturi, din configurația desfășurată
+  const n = [], add = c => c.split(' ').forEach(t => {
+    const core = /^\[(\w+)\]$/.exec(t), m = /^(\d)[spdf](\d+)$/.exec(t);
+    if (core) add(ELS.get(core[1]).cfg); else if (m) n[m[1] - 1] = (n[m[1] - 1] || 0) + +m[2];
+  });
+  add(e.cfg); return n;
+}
+const tpDens = e => e.d == null ? '' : e.st === 'g' ? tpNo(+(e.d * 1000).toPrecision(4)) + ' g/L' : tpNo(e.d) + ' g/cm³';
+const TP_PROPS = [
+  ['Număr atomic (Z)', e => String(e.z)],
+  ['Masa atomică', e => tpNo(e.m) + (e.m[0] === '[' ? ' (izotop radioactiv)' : '')],
+  ['Masa folosită în probleme', e => e.mr ? tpNo(e.mr) : ''],
+  ['Grupa', e => `${e.r} (${e.g})`],
+  ['Perioada', e => String(e.p)],
+  ['Blocul', e => e.b],
+  ['Configurația electronică', e => tpCfg(e.cfg)],
+  ['Electroni pe straturi', e => tpShells(e).join(', ')],
+  ['Electronegativitate', e => e.en == null ? '' : tpNo(e.en)],
+  ['Numere de oxidare', e => e.ox ? esc(e.ox.replace(/-/g, '−')) : ''],
+  ['Raza covalentă', e => e.ra ? e.ra + ' pm' : ''],
+  ['Prima energie de ionizare', e => e.ei ? e.ei + ' kJ/mol' : ''],
+  ['Starea la 25 °C', e => e.st === 'n' ? '' : TP_ST[e.st][0].toLowerCase()],
+  ['Punct de topire', e => e.mp == null ? (e.note ? esc(e.note) : '') : tpNo(e.mp) + ' °C' + (e.note ? ` (${esc(e.note)})` : '')],
+  ['Punct de fierbere', e => e.bp == null ? (e.note && e.mp == null ? '—' : '') : tpNo(e.bp) + ' °C'],
+  ['Densitate', e => tpDens(e)],
+  ['Descoperit', e => /^\d/.test(e.an) ? e.an : 'cunoscut din ' + e.an]];
+const tpVal = v => v || '<span class="muted">necunoscut</span>';
+
+// grila: cell(e) întoarce {style, sub, cls, blank}
+function tpGrid(cell) {
+  const ROM = ['I A', 'II A', 'III B', 'IV B', 'V B', 'VI B', 'VII B', 'VIII B', 'VIII B', 'VIII B', 'I B', 'II B', 'III A', 'IV A', 'V A', 'VI A', 'VII A', 'VIII A'];
+  let h = '<div class="tp-p" style="grid-area:1/1"></div>' + ROM.map((r, i) => `<div class="tp-g" style="grid-area:1/${i + 2}">${i + 1}<br><span>${r}</span></div>`).join('');
+  for (let p = 1; p <= 7; p++) h += `<div class="tp-p" style="grid-area:${p + 1}/1">${p}</div>`;
+  h += '<div class="tp-ph" style="grid-area:7/4">57–71</div><div class="tp-ph" style="grid-area:8/4">89–103</div><div class="tp-gap" style="grid-row:9"></div>'
+    + '<div class="tp-p" style="grid-area:10/1">6</div><div class="tp-p" style="grid-area:11/1">7</div>';
+  h += EL.map(e => {
+    const f = e.g === 3 && e.p >= 6, row = f ? e.p + 4 : e.p + 1, col = f ? e.z - (e.p === 6 ? 57 : 89) + 4 : e.g + 1, c = cell(e);
+    return `<button type="button" class="tp-c ${c.cls || ''}" data-s="${e.s}" style="grid-area:${row}/${col};${c.style || ''}" aria-label="${c.blank ? `perioada ${e.p}, coloana ${col - 1}` : `${esc(e.n)}, ${e.s}, ${e.z}`}">${c.blank ? '' : `<span class="z">${e.z}</span><b>${e.s}</b><span class="nm">${esc(c.sub ?? e.n)}</span>`}</button>`;
+  }).join('');
+  return `<div class="tp-grid">${h}</div>`;
+}
+
+function tpTable() {
+  tpTint();
+  view.innerHTML = `${back('#/', 'Acasă')}<div class="hello">Tabel periodic interactiv</div>
+    <div class="hello-sub">${EL.length} elemente · atinge un element ca să-i vezi fișa</div>
+    <div class="tp-tools"><a href="#/tp/ex">Exersează</a><a href="#/tp/masa">Masă molară</a><a href="#/tp/cmp">Compară</a></div>
+    <div class="tp-row" style="grid-template-columns:1fr"><input id="tpQ" class="tp-in" type="search" autocomplete="off" aria-label="Caută un element" placeholder="Caută: sodiu, Na sau 11" value="${esc(tp.q)}"></div>
+    <div class="tp-row"><select id="tpMode" aria-label="Colorează după">${Object.entries(TP_MODE).map(([k, m]) => `<option value="${k}" ${tp.mode === k ? 'selected' : ''}>Culori: ${m.t}</option>`).join('')}</select>
+      <button type="button" id="tpFit"></button></div>
+    <div id="tpLeg"></div><div id="tpWrap"></div>
+    ${SEC.has(TP_SEC) ? `<div class="list"><div class="item tint" style="${sc('chimie')}" data-href="#/s/${TP_SEC}/1"><span class="code">${TP_SEC}</span><span class="name">${esc(SEC.get(TP_SEC).name)}<small>probleme din culegeri</small></span><span class="chev">›</span></div></div>` : ''}`;
+  links();
+  const $ = id => document.getElementById(id), wrap = $('tpWrap'), q = $('tpQ');
+  const mark = scroll => {   // legenda aleasă și căutarea estompează restul elementelor
+    const v = tpNorm(tp.q), m = TP_MODE[tp.mode];
+    const exact = EL.filter(e => tpNorm(e.s) === v || String(e.z) === v || tpNorm(e.n) === v);
+    const hits = !v ? [] : exact.length ? exact : EL.filter(e => tpNorm(e.n).startsWith(v));
+    wrap.querySelectorAll('.tp-c').forEach(b => {
+      const e = ELS.get(b.dataset.s), hit = hits.includes(e);
+      b.classList.toggle('off', v ? !hit : !!(m.cls && tp.cls && e[tp.mode] !== tp.cls));
+      b.classList.toggle('hit', hit);
+    });
+    if (scroll && hits.length && !tp.fit) {
+      const b = wrap.querySelector(`[data-s="${hits[0].s}"]`);
+      wrap.scrollLeft = b.offsetLeft - wrap.offsetLeft - wrap.clientWidth / 2 + b.offsetWidth / 2;
+    }
+    return hits;
+  };
+  const draw = () => {
+    const m = TP_MODE[tp.mode], x = wrap.scrollLeft, k = tp.mode;
+    const vals = m.cls ? [] : EL.map(e => e[k]).filter(n => n != null), lo = Math.min(...vals), hi = Math.max(...vals);
+    $('tpLeg').innerHTML = m.cls
+      ? `<div class="tp-leg">${Object.entries(m.cls).filter(([c]) => EL.some(e => e[k] === c)).map(([c, [t, h]]) => `<button type="button" data-c="${c}" class="${tp.cls === c ? 'on' : ''}" aria-pressed="${tp.cls === c}" style="--h:${h}"><i></i>${t}</button>`).join('')}</div>`
+      : `<div class="tp-leg"><span>${tpNo(lo)}</span><span class="tp-grad"></span><span>${tpNo(hi)} ${m.u}</span></div><p class="tp-info">${m.info} Fără culoare: valoare necunoscută.</p>`;
+    wrap.className = 'tp-wrap' + (tp.fit ? ' tp-fit' : '');
+    wrap.innerHTML = tpGrid(e => m.cls ? {style: `--h:${m.cls[e[k]][1]}`}
+      : e[k] == null ? {sub: '—'} : {style: `--h:#f08c00;--k:${Math.round(6 + 64 * (e[k] - lo) / (hi - lo))}%`, sub: tpNo(e[k])});
+    wrap.scrollLeft = x;
+    $('tpFit').textContent = tp.fit ? 'Mărește' : 'Tot tabelul';
+    $('tpLeg').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { tp.cls = tp.cls === b.dataset.c ? '' : b.dataset.c; tp.q = q.value = ''; draw(); });
+    wrap.querySelectorAll('.tp-c').forEach(b => b.onclick = () => { tp.x = wrap.scrollLeft; tp.y = window.scrollY; location.hash = '#/tp/e/' + b.dataset.s; });
+    mark(false);
+  };
+  $('tpMode').onchange = e => { tp.mode = e.target.value; tp.cls = ''; draw(); };
+  $('tpFit').onclick = () => { tp.fit = !tp.fit; draw(); };
+  q.oninput = () => { tp.q = q.value; mark(true); };
+  q.onkeydown = e => { if (e.key === 'Enter') { const h = mark(true); if (h.length) location.hash = '#/tp/e/' + h[0].s; } };
+  draw();
+  wrap.scrollLeft = tp.x; window.scrollTo(0, tp.y);
+}
+
+function tpElement(s) {
+  const e = ELS.get(s);
+  if (!e) return tpTable();
+  tpTint();
+  const nav = (x, t) => x ? `<a href="#/tp/e/${x.s}" data-rep>${t(x)}</a>` : '';
+  view.innerHTML = `<div class="subhead">${back('#/tp', 'Tabel periodic')}</div>
+    <div class="tp-head"><div class="tp-big" style="--h:${tpHue(e)}"><span>${e.z}</span><b>${e.s}</b><span>${tpNo(e.m)}</span></div>
+      <div><h2>${esc(e.n)}</h2><p>${TP_CAT[e.c][0]}</p></div></div>
+    <div class="panel"><h3>Utilizări</h3><p style="margin:0;line-height:1.45">${esc(e.u)}</p></div>
+    <div class="panel"><h3>Proprietăți</h3><table class="tp-dl"><tbody>${TP_PROPS.map(([t, f]) => `<tr><th scope="row">${t}</th><td>${tpVal(f(e))}</td></tr>`).join('')}</tbody></table></div>
+    <div class="tp-tools" style="grid-template-columns:1fr"><a href="#/tp/cmp/${e.s}/${e.s === 'Na' ? 'K' : 'Na'}">Compară cu alt element</a></div>
+    <div class="pager">${nav(EL[e.z - 2], x => '‹ ' + x.s)}${nav(EL[e.z], x => x.s + ' ›')}</div>`;
+  tpReplaceLinks();
+}
+// trecerea la elementul vecin nu încarcă istoricul: Înapoi duce direct la tabel
+function tpReplaceLinks() { view.querySelectorAll('[data-rep]').forEach(a => a.onclick = ev => { ev.preventDefault(); location.replace(a.getAttribute('href')); }); }
+
+function tpCompare(a, b) {
+  tpTint();
+  const A = ELS.get(a) || ELS.get('Na'), B = ELS.get(b) || ELS.get('Cl');
+  const sorted = EL.slice().sort((x, y) => x.n.localeCompare(y.n, 'ro'));
+  const sel = (id, cur) => `<select id="${id}" aria-label="Elementul">${sorted.map(e => `<option value="${e.s}" ${e === cur ? 'selected' : ''}>${esc(e.n)} (${e.s})</option>`).join('')}</select>`;
+  view.innerHTML = `${back('#/tp', 'Tabel periodic')}<div class="hello">Compară două elemente</div><div class="hello-sub">Alege elementele din liste.</div>
+    <div class="tp-two">${sel('cA', A)}${sel('cB', B)}</div>
+    <div class="panel"><table class="tp-dl cmp"><thead><tr><th></th><th scope="col">${esc(A.n)}</th><th scope="col">${esc(B.n)}</th></tr></thead>
+    <tbody><tr><th scope="row">Categoria</th><td>${TP_CAT[A.c][0]}</td><td>${TP_CAT[B.c][0]}</td></tr>
+    ${TP_PROPS.map(([t, f]) => `<tr><th scope="row">${t}</th><td>${tpVal(f(A))}</td><td>${tpVal(f(B))}</td></tr>`).join('')}
+    ${A.en != null && B.en != null ? `<tr><th scope="row">Diferența de electronegativitate</th><td colspan="2">${tpNo(Math.abs(A.en - B.en).toFixed(2))}</td></tr>` : ''}</tbody></table></div>`;
+  const go = () => location.replace(`#/tp/cmp/${document.getElementById('cA').value}/${document.getElementById('cB').value}`);
+  document.getElementById('cA').onchange = go; document.getElementById('cB').onchange = go;
+}
+
+/* masa molară: paranteze (rotunde, drepte), cristalohidrați (CuSO4·5H2O), indici scriși normal sau ca ₂ */
+function tpParse(src) {
+  const s = src.replace(/[₀-₉]/g, c => c.charCodeAt(0) - 0x2080).replace(/\s+/g, '').replace(/[.*•∙⋅]/g, '·');
+  let i = 0;
+  const num = () => { const m = /^\d+/.exec(s.slice(i)); if (!m) return 1; i += m[0].length;
+    if (!+m[0] || m[0].length > 4) throw 'Indicele „' + m[0] + '” nu este valid.'; return +m[0]; };
+  const add = (to, from, k) => from.forEach((v, el) => to.set(el, (to.get(el) || 0) + v * k));
+  const group = close => {
+    const out = new Map(), start = i;
+    while (i < s.length && s[i] !== '·') {
+      if (s[i] === '(' || s[i] === '[') { const c = s[i] === '(' ? ')' : ']'; i++; const g = group(c); add(out, g, num()); continue; }
+      if (s[i] === ')' || s[i] === ']') { if (s[i] !== close) throw 'Parantezele nu se potrivesc.'; if (i === start) throw 'Paranteză goală.'; i++; return out; }
+      const two = s.slice(i, i + 2), sym = /^[A-Z][a-z]$/.test(two) ? two : s[i];
+      if (!ELS.has(sym)) throw /^[a-z]/.test(sym) ? 'Simbolurile încep cu literă mare: Na, Cl, Ca.' : `Nu există elementul „${sym}”.`;
+      i += sym.length; add(out, new Map([[sym, 1]]), num());
+    }
+    if (close) throw 'Lipsește o paranteză închisă.';
+    return out;
+  };
+  const all = new Map();
+  while (true) {
+    const k = num(), g = group('');
+    if (!g.size) throw 'Formula nu este completă.';
+    add(all, g, k);
+    if (i >= s.length) return {all, s};
+    i++;
+  }
+}
+const tpMass = (e, exact) => exact || !e.mr ? +e.m.replace(/[\[\]]/g, '') : e.mr;
+let tpF = 'Ca(OH)2';
+function tpMolar() {
+  tpTint();
+  view.innerHTML = `${back('#/tp', 'Tabel periodic')}<div class="hello">Masă molară</div><div class="hello-sub">Scrie formula, cu literele mari și mici ca în tabel.</div>
+    <div class="tp-row" style="grid-template-columns:1fr"><input id="mF" class="tp-in" type="text" maxlength="80" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Formula chimică" value="${esc(tpF)}"></div>
+    <div class="filters">${['H2O', 'H2SO4', 'Ca(OH)2', 'CuSO4·5H2O', 'C6H12O6'].map(f => `<button type="button" class="chip" data-f="${f}">${f.replace(/([A-Za-z)])(\d+)/g, '$1<sub>$2</sub>')}</button>`).join('')}</div>
+    <div id="mR" aria-live="polite"></div>`;
+  const inp = document.getElementById('mF'), R = document.getElementById('mR');
+  const calc = () => {
+    tpF = inp.value;
+    if (!tpF.trim()) { R.innerHTML = ''; return; }
+    let r; try { r = tpParse(tpF); } catch (err) { R.innerHTML = `<p class="muted" style="margin:0 4px">${esc(typeof err === 'string' ? err : 'Formula nu a putut fi citită.')}</p>`; return; }
+    const rows = [...r.all].map(([s, n]) => ({e: ELS.get(s), n}));
+    const sum = ex => rows.reduce((t, x) => t + x.n * tpMass(x.e, ex), 0), S = sum(false), X = sum(true);
+    R.innerHTML = `<div class="panel"><div class="tp-f">${esc(r.s).replace(/([A-Za-z)\]])(\d+)/g, '$1<sub>$2</sub>')}</div>
+      <div class="tp-m"><div><b>${tpNo(+S.toFixed(1))}</b><small>g/mol, cu mase rotunjite (ca în probleme)</small></div><div><b>${tpNo(X.toFixed(2))}</b><small>g/mol, cu mase exacte</small></div></div>
+      <table class="tp-dl"><thead><tr><th scope="col">Element</th><th scope="col" class="num">Atomi</th><th scope="col" class="num">Masa</th><th scope="col" class="num">Procent</th></tr></thead>
+      <tbody>${rows.map(({e, n}) => `<tr><td>${esc(e.n)} (${e.s})</td><td class="num">${n}</td><td class="num">${tpNo(+(n * tpMass(e)).toFixed(1))}</td><td class="num">${tpNo((100 * n * tpMass(e) / S).toFixed(2))}%</td></tr>`).join('')}</tbody></table>
+      <p class="tp-info" style="margin:10px 0 0">Masa pe element și procentele de masă sunt calculate cu masele rotunjite.</p></div>`;
+  };
+  inp.oninput = calc;
+  view.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { inp.value = b.dataset.f; calc(); });
+  calc();
+}
+
+/* exerciții */
+const TP_EX = {mix: 'Amestecat', sn: 'Simbol → nume', ns: 'Nume → simbol', z: 'Număr atomic', gp: 'Grupă și perioadă', loc: 'Găsește pe tabel'};
+const TP_SET = {20: ['Primele 20', e => e.z <= 20], a: ['Grupele principale', e => / A$/.test(e.r) && e.z <= 88], all: ['Toate', () => true]};
+let tcf = {t: 'mix', s: '20', n: 10};
+try { tcf = Object.assign(tcf, JSON.parse(localStorage.getItem('equiz.tp') || '{}')); } catch (e) {}
+if (!TP_EX[tcf.t]) tcf.t = 'mix'; if (!TP_SET[tcf.s]) tcf.s = '20'; if (![10, 20, 30].includes(tcf.n)) tcf.n = 10;
+function tpExSetup() {
+  tpTint();
+  const seg = (id, list, cur) => `<div class="seg" id="${id}">${list.map(([k, t]) => `<button type="button" data-v="${k}" class="${String(cur) === String(k) ? 'on' : ''}" aria-pressed="${String(cur) === String(k)}" style="${TPC}">${t}</button>`).join('')}</div>`;
+  view.innerHTML = `${back('#/tp', 'Tabel periodic')}<div class="hello">Exersează</div><div class="hello-sub">Întrebări alese la întâmplare, cu scor la final.</div>
+    <div class="panel"><h3>Ce exersezi</h3>${seg('tpT', Object.entries(TP_EX), tcf.t)}
+      <h3>Elementele</h3>${seg('tpS', ['20', 'a', 'all'].map(k => [k, TP_SET[k][0]]), tcf.s)}
+      <h3>Numărul de întrebări</h3>${seg('tpN', [10, 20, 30].map(n => [n, n]), tcf.n)}
+      <button type="button" class="start" id="tpGo">Începe</button></div>`;
+  [['tpT', 't'], ['tpS', 's'], ['tpN', 'n']].forEach(([id, k]) => view.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => {
+    tcf[k] = k === 'n' ? +b.dataset.v : b.dataset.v; try { localStorage.setItem('equiz.tp', JSON.stringify(tcf)); } catch (e) {} tpExSetup(); }));
+  document.getElementById('tpGo').onclick = () => location.hash = '#/tp/ex/' + Date.now() % 1000000;
+}
+const tpMixed = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function tpQuestion(kind, e, pool) {
+  const three = (list, f) => { const seen = new Set([f(e)]), out = []; for (const x of list) { const v = f(x); if (!seen.has(v)) { seen.add(v); out.push(v); } if (out.length === 3) break; } return tpMixed([f(e), ...out]); };
+  const near = tpMixed(pool).sort((x, y) => (y.s[0] === e.s[0]) - (x.s[0] === e.s[0]));   // întâi elementele cu aceeași inițială
+  const gp = x => `grupa ${x.r} (${x.g}), perioada ${x.p}`;
+  if (kind === 'sn') return {ask: `Ce element are simbolul <b>${e.s}</b>?`, ok: e.n, opts: three(near, x => x.n)};
+  if (kind === 'ns') return {ask: `Ce simbol are elementul <b>${esc(e.n)}</b>?`, ok: e.s, opts: three(near, x => x.s)};
+  if (kind === 'z') return {ask: `Ce număr atomic are elementul <b>${esc(e.n)}</b> (${e.s})?`, ok: String(e.z), opts: three(tpMixed(EL.filter(x => Math.abs(x.z - e.z) <= 6)), x => String(x.z))};
+  if (kind === 'gp') return {ask: `Unde se află elementul <b>${esc(e.n)}</b> (${e.s}) în tabel?`, ok: gp(e), opts: three(tpMixed(pool.filter(x => x.g !== 3 || x.p < 6)), gp)};
+  return {ask: `Atinge locul elementului <b>${esc(e.n)}</b> (${e.s})`, loc: true};
+}
+function tpExRun() {
+  tpTint();
+  const pool = EL.filter(TP_SET[tcf.s][1]), kinds = ['sn', 'ns', 'z', 'gp', 'loc'];
+  let i = 0, score = 0; const wrong = [], Q = [];
+  let bag = [];
+  while (Q.length < tcf.n) {   // fiecare element apare o singură dată, până se termină lista
+    if (!bag.length) bag = tpMixed(pool);
+    const e = bag.pop(), f = e.g === 3 && e.p >= 6;
+    let k = tcf.t === 'mix' ? kinds[Q.length % kinds.length] : tcf.t;
+    if (k === 'gp' && f) { if (tcf.t === 'gp') continue; k = 'sn'; }   // lantanidele și actinidele stau separat, sub tabel
+    Q.push([k, e]);
+  }
+  const step = () => {
+    if (i >= Q.length) {
+      const what = 'Tabel periodic: ' + TP_EX[tcf.t];
+      st.tests.push({what, score, n: Q.length, t: Date.now()}); st.tests = st.tests.slice(-30); save();
+      view.innerHTML = `${back('#/tp/ex', 'Alt exercițiu')}<div class="panel"><div class="score">${score} / ${Q.length}</div><p class="score-sub">răspunsuri corecte · ${esc(TP_EX[tcf.t])}</p>
+        <button type="button" class="start" id="again">Încă o dată</button></div>
+        ${wrong.length ? `<div class="level-title">De repetat</div><div class="list">${[...new Set(wrong)].map(e => `<div class="item" style="${TPC}" data-href="#/tp/e/${e.s}"><span class="code">${e.s}</span><span class="name">${esc(e.n)}<small>Z = ${e.z} · grupa ${e.r} · perioada ${e.p}</small></span><span class="chev">›</span></div>`).join('')}</div>` : ''}`;
+      links(); document.getElementById('again').onclick = tpExRun; window.scrollTo(0, 0);
+      return;
+    }
+    const [kind, e] = Q[i], q = tpQuestion(kind, e, pool);
+    let done = false;
+    view.innerHTML = `<div class="tbar"><span>${i + 1} / ${Q.length}</span><div class="tprog"><i style="width:${100 * i / Q.length}%"></i></div><span>scor ${score}</span></div>
+      <div class="panel"><div class="tp-ask">${q.ask}</div>${q.loc ? '' : `<div class="opts">${q.opts.map(o => `<button type="button" class="opt" data-o="${esc(o)}"><span>${esc(o)}</span></button>`).join('')}</div>`}<div class="verdict" aria-live="polite"></div></div>
+      ${q.loc ? `<div class="tp-wrap">${tpGrid(() => ({blank: true}))}</div>` : ''}
+      <div class="next"><button type="button" id="nx" class="btn-p" hidden>${i + 1 < Q.length ? 'Următoarea ›' : 'Vezi rezultatul'}</button></div>`;
+    const end = ok => {
+      done = true; if (ok) score++; else wrong.push(e);
+      const v = view.querySelector('.verdict'); v.className = 'verdict ' + (ok ? 'ok' : 'bad');
+      v.textContent = ok ? 'Corect!' : q.loc ? `Greșit: ${e.n} este în grupa ${e.r} (${e.g}), perioada ${e.p}.` : `Greșit. Răspunsul corect: ${q.ok}.`;
+      const nx = document.getElementById('nx'); nx.hidden = false; nx.onclick = () => { i++; step(); window.scrollTo(0, 0); };
+    };
+    view.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      if (done) return;
+      view.querySelectorAll('.opt').forEach(x => x.classList.toggle('ok', x.dataset.o === q.ok));
+      if (b.dataset.o !== q.ok) b.classList.add('bad');
+      end(b.dataset.o === q.ok);
+    });
+    view.querySelectorAll('.tp-c').forEach(b => b.onclick = () => {
+      if (done) return;
+      const show = (el, x, cls) => { el.classList.add(cls); el.innerHTML = `<span class="z">${x.z}</span><b>${x.s}</b><span class="nm">${esc(x.n)}</span>`; };
+      const right = view.querySelector(`.tp-c[data-s="${e.s}"]`);
+      show(right, e, 'ok');
+      if (b !== right) { show(b, ELS.get(b.dataset.s), 'bad');
+        const w = b.closest('.tp-wrap'); w.scrollTo({left: right.offsetLeft - w.offsetLeft - w.clientWidth / 2, behavior: 'smooth'}); }
+      end(b === right);
+    });
+  };
+  step();
+}
+function tpRoute(h) {
+  if (!EL.length) return home();
+  if (h[1] === 'e') return tpElement(h[2]);
+  if (h[1] === 'ex') return h[2] ? tpExRun() : tpExSetup();
+  if (h[1] === 'masa') return tpMolar();
+  if (h[1] === 'cmp') return tpCompare(h[2], h[3]);
+  tpTable();
+}
 /* CURIO:START — secțiunea „Știați că / Curiozități / Descoperă”; sursa comună: C:\claude.web\curio_component.js
    (se copiază în aplicații cu python C:\claude.web\curio_sync.py). Datele: esense-apps/curiozitati/<app>.json, din Catalog_curiozitati.xlsx.
    Tot ce vine de pe GitHub se afișează escapat; linkurile sunt acceptate doar https. */
@@ -905,6 +1252,7 @@ function route() {
   if (h[0] === 'n' && h[1]) return one(h[1]);
   if (h[0] === 'adm' && h[1]) return session(decodeURIComponent(h[1]));
   if (h[0] === 'as') return sessions(h[1]);
+  if (h[0] === 'tp') return tpRoute(h);
   home();
 }
 document.querySelectorAll('#bnav [data-go]').forEach(b => b.onclick = () => {
