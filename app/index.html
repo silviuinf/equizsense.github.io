@@ -556,7 +556,7 @@ function subject(id) {
   const sess = [...SESS.values()].filter(l => l[0].subj === id);
   view.innerHTML = `${back('#/', 'Acasă')}<div class="hello">${SUBJ[id].name}</div>
     <div class="hello-sub">${chs.length} capitole · ${inSubj(id).length} probleme</div>
-    <div class="list">${id === 'mate' && Object.keys(FM).length ? `<div class="item tint" style="${FMC}" data-href="#/f"><span class="code">a²</span><span class="name">Formule matematice<small>Formule și lecții explicate, pe clase</small></span><span class="chev">›</span></div>` : ''}${id === 'chimie' && EL.length ? `<div class="item tint" style="${TPC}" data-href="#/tp"><span class="code">Na</span><span class="name">Tabel periodic interactiv<small>Simboluri, proprietăți, elemente</small></span><span class="chev">›</span></div>` : ''}${chs.map(c => `<div class="item tint" style="${sc(id)}" data-href="#/c/${esc(c.id)}"><span class="code">${({mate: 'M', fizica: 'F', chimie: 'C', biologie: 'B', rezidentiat: 'R', magistratura: 'J'})[id]}${c.id % 10}</span>
+    <div class="list">${chs.map(c => `<div class="item tint" style="${sc(id)}" data-href="#/c/${esc(c.id)}"><span class="code">${({mate: 'M', fizica: 'F', chimie: 'C', biologie: 'B', rezidentiat: 'R', magistratura: 'J'})[id]}${c.id % 10}</span>
       <span class="name">${esc(c.name)}<small>${D.sections.filter(s => s.ch === c.id).length} subcapitole · ${inCh(c.id).length} probleme</small></span><span class="chev">›</span></div>`).join('')}
     ${sess.length ? `<div class="item adm" style="${sc(id)}" data-href="#/as/${id}"><span class="name">Subiecte de admitere și simulări<small>${sess.length} sesiuni · ${sess.reduce((n, l) => n + l.length, 0)} probleme</small></span><span class="chev">›</span></div>` : ''}</div>`;
   links();
@@ -839,7 +839,6 @@ function curView(desc) {
 /* ---------- Tabel periodic interactiv: #/tp, #/tp/e/Na, #/tp/ex, #/tp/masa, #/tp/cmp/Na/Cl ----------
    Datele: window.ELEMENTE (elemente.js, generat de tabel-periodic/build_elemente.py). */
 const EL = window.ELEMENTE || [], ELS = new Map(EL.map(e => [e.s, e]));
-const TP_SEC = 'C2.1';   // subcapitolul cu probleme legate de tabel
 const TP_CAT = {alc: ['Metale alcaline', '#e53935'], alp: ['Metale alcalino-pământoase', '#fb8c00'], tra: ['Metale tranziționale', '#c9a400'],
   pos: ['Alte metale', '#607d8b'], met: ['Semimetale', '#00897b'], nem: ['Nemetale', '#43a047'], hal: ['Halogeni', '#1e88e5'],
   rar: ['Gaze rare (nobile)', '#8e24aa'], lan: ['Lantanide', '#d81b60'], act: ['Actinide', '#8d6e63']};
@@ -909,8 +908,7 @@ function tpTable() {
     <div class="tp-row" style="grid-template-columns:1fr"><input id="tpQ" class="tp-in" type="search" autocomplete="off" aria-label="Caută un element" placeholder="Caută: sodiu, Na sau 11" value="${esc(tp.q)}"></div>
     <div class="tp-row"><select id="tpMode" aria-label="Colorează după">${Object.entries(TP_MODE).map(([k, m]) => `<option value="${k}" ${tp.mode === k ? 'selected' : ''}>Culori: ${m.t}</option>`).join('')}</select>
       <button type="button" id="tpFit"></button></div>
-    <div id="tpLeg"></div><div id="tpWrap"></div>
-    ${SEC.has(TP_SEC) ? `<div class="list"><div class="item tint" style="${sc('chimie')}" data-href="#/s/${TP_SEC}/1"><span class="code">${TP_SEC}</span><span class="name">${esc(SEC.get(TP_SEC).name)}<small>probleme din culegeri</small></span><span class="chev">›</span></div></div>` : ''}`;
+    <div id="tpLeg"></div><div id="tpWrap"></div>`;
   links();
   const $ = id => document.getElementById(id), wrap = $('tpWrap'), q = $('tpQ');
   const mark = scroll => {   // legenda aleasă și căutarea estompează restul elementelor
