@@ -246,6 +246,8 @@
   /* TABEL PERIODIC (datele: elemente.js, generat de tabel-periodic/build_elemente.py) */
   .tp-tools{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:0 0 12px;}
   .tp-tools a{display:flex; align-items:center; justify-content:center; text-align:center; min-height:44px; padding:6px 8px; border-radius:12px; background:var(--tp-bg); color:var(--tp); font-size:0.88rem; font-weight:700; text-decoration:none;}
+  .tp-sub{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 14px;} .tp-sub .hello-sub{margin:0 0 0 2px;}
+  .tp-sub button{flex:none; border-radius:12px; padding:9px 14px; background:var(--panel); border:1px solid var(--border); color:var(--text); font-size:0.88rem;}
   .tp-row{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; margin:0 0 10px;}
   .tp-in{width:100%; box-sizing:border-box; padding:10px 14px; border-radius:12px; border:1px solid var(--border); font:inherit; font-size:1rem; background:var(--panel); color:var(--text);}
   .tp-in:focus{outline:2px solid var(--tp); outline-offset:-1px;}
@@ -271,11 +273,16 @@
   .tp-c.ok{background:var(--ok-bg); border:2px solid var(--ok);} .tp-c.bad{background:var(--err-bg); border:2px solid var(--err);}
   .tp-ph{display:grid; place-items:center; height:54px; border-radius:6px; border:1px dashed var(--border); color:var(--muted); font-size:0.6rem;}
   .tp-gap{grid-column:1 / -1; height:8px;}
+  @media (max-width:899.98px){   /* pe ecran lat tabelul încape întreg, cu tot cu nume */
+  .tp-leg{flex-wrap:wrap; overflow:visible; gap:5px; margin:0 0 10px; padding:0;}   /* pe telefon, cele 10 categorii stau pe 3 rînduri */
+  .tp-leg button{flex:1 1 auto; justify-content:center; padding:6px 4px; gap:4px; font-size:clamp(0.55rem,2.8vw,0.8rem); letter-spacing:-0.01em;} .tp-leg button i{width:8px; height:8px;}
+  @media (max-width:411.98px){ .tp-leg{gap:5px 3px;} .tp-leg button{padding:6px 2px; gap:3px; font-size:2.7vw; letter-spacing:-0.02em;} .tp-leg button i{width:7px; height:7px;} }
   .tp-fit{margin:0 -10px 14px; padding:0 0 8px; overflow:hidden;}
   .tp-fit .tp-grid{grid-template-columns:10px repeat(18,minmax(0,1fr)); gap:1px; min-width:0;}
   .tp-fit .tp-c, .tp-fit .tp-ph{height:30px; padding:0; justify-content:center; border-radius:4px;}
   .tp-fit .tp-c .z, .tp-fit .tp-c .nm, .tp-fit .tp-g span{display:none;}
   .tp-fit .tp-c b{font-size:clamp(0.58rem,2.6vw,0.95rem); font-weight:700;} .tp-fit .tp-ph{font-size:0;} .tp-fit .tp-g, .tp-fit .tp-p{font-size:0.56rem;}
+  }
   .tp-head{display:flex; gap:14px; align-items:center; margin:0 0 14px;}
   .tp-big{flex:none; box-sizing:border-box; width:104px; height:112px; border-radius:16px; border:2px solid var(--h); background:var(--panel); background:color-mix(in srgb, var(--h) 28%, var(--panel)); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;}
   .tp-big b{font-size:2.5rem; line-height:1;} .tp-big span{font-size:0.82rem;}
@@ -851,7 +858,7 @@ const TP_MODE = {
   ra: {t: 'Raza atomică (covalentă)', u: 'pm', info: 'Scade, în general, în perioadă de la stânga la dreapta și crește în grupă de sus în jos.'},
   ei: {t: 'Energia de ionizare', u: 'kJ/mol', info: 'Crește, în general, în perioadă de la stânga la dreapta și scade în grupă de sus în jos. Cea mai mare o are heliul.'},
   mp: {t: 'Punctul de topire', u: '°C', info: 'Dintre metale, cel mai ridicat îl are wolframul, iar cel mai scăzut mercurul.'}};
-const tp = {mode: 'c', cls: '', fit: false, x: 0, y: 0, q: ''};
+const tp = {mode: 'c', cls: '', fit: true, x: 0, y: 0, q: ''};
 const tpNo = v => String(v).replace('.', ',').replace(/^-/, '−');
 const tpNorm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const tpCfg = c => esc(c).replace(/(\d[spdf])(\d+)/g, '$1<sup>$2</sup>');
@@ -903,11 +910,10 @@ function tpGrid(cell) {
 function tpTable() {
   tpTint();
   view.innerHTML = `${back('#/', 'Acasă')}<div class="hello">Tabel periodic interactiv</div>
-    <div class="hello-sub">${EL.length} elemente · atinge un element ca să-i vezi fișa</div>
+    <div class="tp-sub"><div class="hello-sub">${EL.length} elemente · atinge un element ca să-i vezi fișa</div><button type="button" id="tpFit"></button></div>
     <div class="tp-tools"><a href="#/tp/ex">Exersează</a><a href="#/tp/masa">Masă molară</a><a href="#/tp/cmp">Compară</a></div>
-    <div class="tp-row" style="grid-template-columns:1fr"><input id="tpQ" class="tp-in" type="search" autocomplete="off" aria-label="Caută un element" placeholder="Caută: sodiu, Na sau 11" value="${esc(tp.q)}"></div>
-    <div class="tp-row"><select id="tpMode" aria-label="Colorează după">${Object.entries(TP_MODE).map(([k, m]) => `<option value="${k}" ${tp.mode === k ? 'selected' : ''}>Culori: ${m.t}</option>`).join('')}</select>
-      <button type="button" id="tpFit"></button></div>
+    <div class="tp-two" style="margin-bottom:10px"><input id="tpQ" class="tp-in" type="search" autocomplete="off" aria-label="Caută un element" placeholder="Caută: Na sau 11" value="${esc(tp.q)}">
+      <select id="tpMode" aria-label="Colorează după">${Object.entries(TP_MODE).map(([k, m]) => `<option value="${k}" ${tp.mode === k ? 'selected' : ''}>Culori: ${m.t}</option>`).join('')}</select></div>
     <div id="tpLeg"></div><div id="tpWrap"></div>`;
   links();
   const $ = id => document.getElementById(id), wrap = $('tpWrap'), q = $('tpQ');
