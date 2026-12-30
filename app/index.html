@@ -246,6 +246,9 @@
   /* TABEL PERIODIC (datele: elemente.js, generat de tabel-periodic/build_elemente.py) */
   .tp-tools{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:0 0 12px;}
   .tp-tools a{display:flex; align-items:center; justify-content:center; text-align:center; min-height:44px; padding:6px 8px; border-radius:12px; background:var(--tp-bg); color:var(--tp); font-size:0.88rem; font-weight:700; text-decoration:none;}
+  /* Curiozități, Descoperă: filtrele și căutarea pe un singur rînd (doar aici; componenta comună CURIO rămîne neschimbată) */
+  #view .cu-filters{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,0.85fr); gap:6px;} #view .cu-filters input{grid-column:auto;}
+  #view .cu-filters select, #view .cu-filters input{padding:9px 6px; font-size:clamp(0.72rem,3.1vw,0.875rem); margin:0; text-overflow:ellipsis;}
   .tp-sub{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 14px;} .tp-sub .hello-sub{margin:0 0 0 2px;}
   .tp-sub button{flex:none; border-radius:12px; padding:9px 14px; background:var(--panel); border:1px solid var(--border); color:var(--text); font-size:0.88rem;}
   .tp-row{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; margin:0 0 10px;}
@@ -910,7 +913,7 @@ function tpGrid(cell) {
 function tpTable() {
   tpTint();
   view.innerHTML = `${back('#/', 'Acasă')}<div class="hello">Tabel periodic interactiv</div>
-    <div class="tp-sub"><div class="hello-sub">${EL.length} elemente · atinge un element ca să-i vezi fișa</div><button type="button" id="tpFit"></button></div>
+    <div class="tp-sub"><div class="hello-sub">${EL.length} elemente · atinge un element ca <span style="white-space:nowrap">să-i</span> vezi fișa</div><button type="button" id="tpFit"></button></div>
     <div class="tp-tools"><a href="#/tp/ex">Exersează</a><a href="#/tp/masa">Masă molară</a><a href="#/tp/cmp">Compară</a></div>
     <div class="tp-two" style="margin-bottom:10px"><input id="tpQ" class="tp-in" type="search" autocomplete="off" aria-label="Caută un element" placeholder="Caută: Na sau 11" value="${esc(tp.q)}">
       <select id="tpMode" aria-label="Colorează după">${Object.entries(TP_MODE).map(([k, m]) => `<option value="${k}" ${tp.mode === k ? 'selected' : ''}>Culori: ${m.t}</option>`).join('')}</select></div>
@@ -942,7 +945,7 @@ function tpTable() {
     wrap.innerHTML = tpGrid(e => m.cls ? {style: `--h:${m.cls[e[k]][1]}`}
       : e[k] == null ? {sub: '—'} : {style: `--h:#f08c00;--k:${Math.round(6 + 64 * (e[k] - lo) / (hi - lo))}%`, sub: tpNo(e[k])});
     wrap.scrollLeft = x;
-    $('tpFit').textContent = tp.fit ? 'Mărește' : 'Tot tabelul';
+    $('tpFit').textContent = tp.fit ? 'Mărește tabel' : 'Tot tabelul';
     $('tpLeg').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { tp.cls = tp.cls === b.dataset.c ? '' : b.dataset.c; tp.q = q.value = ''; draw(); });
     wrap.querySelectorAll('.tp-c').forEach(b => b.onclick = () => { tp.x = wrap.scrollLeft; tp.y = window.scrollY; location.hash = '#/tp/e/' + b.dataset.s; });
     mark(false);
